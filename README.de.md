@@ -1,0 +1,117 @@
+# voice-satellite-sounds
+
+*[English version](README.md)*
+
+Start-, Ende-, Denk- und Hinweistöne für Sprachsatelliten, im Stil eines Bordcomputers aus der Science-Fiction. Für
+[Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA), [ESPHome](https://esphome.io/) und
+Ansagen aus [Home Assistant](https://www.home-assistant.io/).
+
+Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder Aufnahmen darin.
+
+## Die Klangsets
+
+| Set | Klang | Start | Ende | Denken | Hinweis |
+|---|---|---|---|---|---|
+| **glass** | kurze Kristalltöne, klar und unaufdringlich | 0,33 s | 0,26 s | 60 s | 0,43 s |
+| **duet** | weiche Melodie mit metallischer Gegenstimme | 0,35 s | 0,27 s | 0,6 s und 60 s | – |
+| **chirp** | FM-Synthese, digitaler Synthesizer der 80er | 0,26 s | 0,18 s | 0,5 s | – |
+| **digital** | Ringmodulation, rau und technisch | 0,35 s | 0,29 s | – | – |
+| **clean** | schlichte weiche Sinustöne mit etwas Echo | 0,35 s | 0,27 s | – | – |
+
+Der Startton steigt, der Ende-Ton fällt und ist leiser. Wer nicht weiß, womit er anfangen soll, nimmt **glass**.
+
+- `sounds/<set>/`: 48 kHz, mono, 16 Bit, mittlerer Pegel für normale Lautsprecher
+- `sounds/16k/`: 16 kHz und so laut wie möglich, für die winzigen Lautsprecher von ESP32-Geräten (ohne Denk-Töne)
+
+Die Denk-Töne mit 60 Sekunden (`*_thinking_long.wav`) sind dafür gedacht, dass die Antwort sie abbricht. Sie beginnen mit
+einem klaren Lauf und gehen in leise Wellen über. So bleibt eine lange Wartezeit hörbar, ohne zu nerven.
+
+## Einsetzen
+
+### Linux Voice Assistant
+
+Diese Variablen setzen (oder die passenden Optionen, `--wakeup-sound` usw.). Mit Docker müssen die Pfade im Container
+vorhanden sein:
+
+```sh
+WAKEUP_SOUND=/pfad/zu/sounds/glass/glass_wake.wav
+PIPELINE_ENDED_SOUND=/pfad/zu/sounds/glass/glass_end.wav
+ENABLE_THINKING_SOUND=1
+PROCESSING_SOUND=/pfad/zu/sounds/glass/glass_thinking_long.wav
+```
+
+In LVA 2.2.1 kommt der Ende-Ton nur, wenn ein Gespräch ohne gesprochene Antwort endet. Der Denk-Ton spielt nach jedem
+Befehl und wird von der Antwort abgelöst. Hier im Alltag im Einsatz: Start- und Ende-Ton mit LVA 2.1.1. Der Denk-Ton läuft
+hier über einen eigenen Patch, die Standard-Option oben ist nicht getestet.
+
+### Ansagen aus Home Assistant
+
+`glass_announce.wav` nach `/media` kopieren und statt des Standard-Gongs verwenden:
+
+```yaml
+action: assist_satellite.announce
+target:
+  entity_id: assist_satellite.kueche
+data:
+  message: Die Waschmaschine ist fertig.
+  preannounce_media_id: media-source://media_source/local/glass_announce.wav
+```
+
+### ESPHome
+
+Die 16-kHz-Dateien neben die YAML-Datei legen und beim Media-Player `speaker` eintragen:
+
+```yaml
+media_player:
+  - platform: speaker
+    # ...
+    files:
+      - id: wake_sound
+        file: sounds/glass_wake_16k.wav
+      - id: end_sound
+        file: sounds/glass_end_16k.wav
+```
+
+Abspielen dort, wo die eigene Konfiguration das Wake Word und das Ende des Zuhörens behandelt:
+
+```yaml
+- media_player.speaker.play_on_device_media_file:
+    media_file: wake_sound
+    announcement: true
+```
+
+## Erzeugen und ändern
+
+```sh
+pip install -r requirements.txt
+python3 generate.py                        # alle Sets, schreibt nach sounds/
+python3 generate.py glass -o out           # ein Set, anderer Ordner
+python3 generate.py glass -o out --thinking-seconds 20
+python3 -m unittest                        # passen die Dateien in sounds/ zum Code?
+```
+
+Jedes Set ist eine kleine Datei in `tones/`, die Parameter stehen oben. Melodien sind Zeichenketten aus Tonnamen von `z`
+(tief) bis `g` (hoch). Ein neuer Startton für *glass* ist eine Zeile in `tones/glass.py`:
+
+```python
+letters = "zabacdcef"
+```
+
+Nach einer Änderung `python3 generate.py` erneut ausführen, sonst meldet der Test eine Abweichung.
+
+## Was sich in den Hörtests bewährt hat
+
+Das Set *glass* ist nach Gehör abgestimmt, ein Parameter nach dem anderen, von einer einzigen Person. Es ist also nur ein
+Anhaltspunkt:
+
+- **Zwei gegenläufige Schichten** machen den technischen Charakter aus. Die höhere Gegenstimme passt am besten mit −6 dB.
+  Bei −3 dB drängt sie sich vor, bei −8 dB geht sie unter.
+- **Kein Hall.** Schon ein Hauch (−20 dB) hat gestört.
+- **Kurzer Ausklang.** Am besten war eine Zeitkonstante von 20 bis 30 ms je Ton, ab 50 ms verschwimmen die Töne.
+- **Etwas Sättigung.** Die Idee kam vom winzigen Lautsprecher eines M5Stack Atom Echo: Dort wirkten die Töne „richtiger“,
+  weil er verzerrt. Ein paar Obertöne mehr helfen auch auf guten Lautsprechern, zu viele klingen schmutzig.
+- **24 ms je Ton** hat gegen 20 bis 40 ms gewonnen.
+
+## Lizenz
+
+Code: [MIT](LICENSE). Tondateien in `sounds/`: [CC0 1.0](sounds/LICENSE), frei für alles, ohne Namensnennung.

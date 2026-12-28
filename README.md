@@ -1,0 +1,116 @@
+# voice-satellite-sounds
+
+*[Deutsche Fassung](README.de.md)*
+
+Wake, end, thinking and announcement sounds for voice satellites, in the style of a science fiction ship's computer.
+For [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
+[ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements.
+
+Everything is synthesized from scratch with numpy. No samples or recordings were used.
+
+## The sets
+
+| Set | Character | Wake | End | Thinking | Announcement |
+|---|---|---|---|---|---|
+| **glass** | short crystal notes, clear and unobtrusive | 0.33 s | 0.26 s | 60 s | 0.43 s |
+| **duet** | soft melody with a metallic counter layer | 0.35 s | 0.27 s | 0.6 s and 60 s | – |
+| **chirp** | FM synthesis, 1980s digital synthesizer | 0.26 s | 0.18 s | 0.5 s | – |
+| **digital** | ring modulation, rough and technical | 0.35 s | 0.29 s | – | – |
+| **clean** | plain soft sine notes with a little echo | 0.35 s | 0.27 s | – | – |
+
+The wake sound rises, the end sound falls and is quieter. If you do not know where to start, take **glass**.
+
+- `sounds/<set>/`: 48 kHz, mono, 16 bit, moderate level for normal speakers
+- `sounds/16k/`: 16 kHz and as loud as possible, for the tiny speakers of ESP32 devices (without the thinking sounds)
+
+The 60-second thinking sounds (`*_thinking_long.wav`) are meant to be cut off by the answer. They start with one clear
+run and then fade into quiet waves, so a long wait stays audible without getting on your nerves.
+
+## Use
+
+### Linux Voice Assistant
+
+Set these variables (or the matching options, `--wakeup-sound` and so on). With Docker, the paths must exist inside the
+container:
+
+```sh
+WAKEUP_SOUND=/path/to/sounds/glass/glass_wake.wav
+PIPELINE_ENDED_SOUND=/path/to/sounds/glass/glass_end.wav
+ENABLE_THINKING_SOUND=1
+PROCESSING_SOUND=/path/to/sounds/glass/glass_thinking_long.wav
+```
+
+In LVA 2.2.1, the end sound plays only when a conversation ends without a spoken answer. The thinking sound plays after
+every command and is replaced by the answer. In daily use here: wake and end sound with LVA 2.1.1. The thinking sound runs
+with a local patch, the standard option above is untested.
+
+### Home Assistant announcements
+
+Copy `glass_announce.wav` to `/media` and use it instead of the default chime:
+
+```yaml
+action: assist_satellite.announce
+target:
+  entity_id: assist_satellite.kitchen
+data:
+  message: The washing machine is done.
+  preannounce_media_id: media-source://media_source/local/glass_announce.wav
+```
+
+### ESPHome
+
+Put the 16 kHz files next to your YAML and add them to the `speaker` media player:
+
+```yaml
+media_player:
+  - platform: speaker
+    # ...
+    files:
+      - id: wake_sound
+        file: sounds/glass_wake_16k.wav
+      - id: end_sound
+        file: sounds/glass_end_16k.wav
+```
+
+Play them where your configuration handles the wake word and the end of listening:
+
+```yaml
+- media_player.speaker.play_on_device_media_file:
+    media_file: wake_sound
+    announcement: true
+```
+
+## Generate and change
+
+```sh
+pip install -r requirements.txt
+python3 generate.py                        # all sets, writes to sounds/
+python3 generate.py glass -o out           # one set, other folder
+python3 generate.py glass -o out --thinking-seconds 20
+python3 -m unittest                        # do the files in sounds/ match the code?
+```
+
+Each set is one small file in `tones/`, with its parameters at the top. Melodies are strings of note names from `z` (low)
+to `g` (high). A new wake sound for *glass* is one line in `tones/glass.py`:
+
+```python
+letters = "zabacdcef"
+```
+
+After a change, run `python3 generate.py` again, otherwise the test reports a mismatch.
+
+## What worked in the listening tests
+
+The *glass* set was tuned by ear, one parameter at a time, by a single listener. So take it as a starting point:
+
+- **Two layers in opposite directions** give the technical character. The higher counter layer works best at −6 dB. At
+  −3 dB it takes over, at −8 dB it is lost.
+- **No reverb.** Even a hint of it (−20 dB) was a distraction.
+- **Short decay.** The best time constant was 20 to 30 ms per note, from 50 ms the notes blur.
+- **A little saturation.** The idea came from the tiny speaker of an M5Stack Atom Echo, where the sounds seemed "more
+  right" because it distorts. Some added overtones help on good speakers too, too many sound dirty.
+- **24 ms per note** won against 20 to 40 ms.
+
+## License
+
+Code: [MIT](LICENSE). Sound files in `sounds/`: [CC0 1.0](sounds/LICENSE), use them for anything, no credit needed.
