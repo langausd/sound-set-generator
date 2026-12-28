@@ -8,7 +8,7 @@ Ansagen aus [Home Assistant](https://www.home-assistant.io/).
 
 Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder Aufnahmen darin.
 
-Zum Anhören das Repository klonen oder herunterladen und `index.html` im Browser öffnen.
+**[Alle Töne anhören](https://langausd.github.io/voice-satellite-sounds/)** im Browser, oder das Repository klonen und `index.html` öffnen.
 
 ## Die Klangsets
 

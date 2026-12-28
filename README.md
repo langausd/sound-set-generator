@@ -8,7 +8,7 @@ For [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) 
 
 Everything is synthesized from scratch with numpy. No samples or recordings were used.
 
-To listen, clone or download the repository and open `index.html` in a browser.
+**[Listen to all sounds](https://langausd.github.io/voice-satellite-sounds/)** in your browser, or clone the repository and open `index.html`.
 
 ## The sets
 
