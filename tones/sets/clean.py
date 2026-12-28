@@ -1,9 +1,9 @@
-"""Set "clean": soft sine notes with a slightly detuned second voice, short echoes and a hint of room."""
+"""Plain soft sine notes with a little echo."""
 
 import numpy as np
 
-from .dsp import (ANNOUNCE, RATE, RMS_END, RMS_THINKING, RMS_WAKE, STREAM, STREAM_NOTE, THINKING, THINKING_NOTE,
-                  announcement, fade_out, level, pitches, thinking_stream)
+from ..dsp import RATE, fade_out, pitches
+from ..patterns import standard_set
 
 NOTE = 0.026  # seconds per note
 
@@ -37,29 +37,8 @@ def room(x):
     return fade_out(out, 0.04, power=2)
 
 
-def build(letters, note=NOTE):
+def build(letters, counter_freqs, note, seed):
     return room(melody(pitches(letters), note))
 
 
-def wake():
-    return level(build("abacdce"), RMS_WAKE)
-
-
-def end():
-    return level(build("ecba"), RMS_END)
-
-
-def announce():
-    x = build(ANNOUNCE)
-    return announcement(x, x, NOTE)
-
-
-def thinking():
-    return level(build(THINKING, THINKING_NOTE), RMS_THINKING)
-
-
-def thinking_long(seconds=60.0):
-    return thinking_stream(lambda letters, seed: build(letters, STREAM_NOTE), STREAM, STREAM_NOTE, seconds)
-
-
-SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}
+SOUNDS = standard_set(build, NOTE)

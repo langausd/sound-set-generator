@@ -12,29 +12,15 @@ SCALE = dict(z=831, a=1109, b=1481, c=1976, d=2638, e=3521, f=4700, g=5589)
 COUNTER = [9370, 8260, 7470, 6420, 5790, 5150, 4810]
 HALF_OCTAVE_DOWN = 2 ** -0.5
 
-# Note sequences shared by the sets
-THINKING = "abcdcbabcde"  # up, down, up again; the counter layer does the opposite
-THINKING_COUNTER = [7470, 6420, 5790, 5150, 5790, 6420, 7470, 6420, 5790, 5150, 4810]
-THINKING_NOTE = 0.040  # seconds per note
-STREAM = "abcdefg"
-STREAM_NOTE = 0.035
-ANNOUNCE = "zbdf"
-ANNOUNCE_PAUSE = 0.12
-
-# Loudness (RMS, 1.0 = full scale). The end sound is quieter than the wake sound on purpose.
-RMS_WAKE = 0.06
-RMS_END = 0.035
-RMS_THINKING = 0.014
-RMS_THINKING_INTRO = 0.03
-RMS_ANNOUNCE = 0.06
-
 
 def pitches(letters, factor=1.0):
     return [SCALE[x] * factor for x in letters]
 
 
 def counter(count, rising):
-    """Counter layer with `count` notes: falls against a rising melody, rises against a falling one."""
+    """Counter layer with `count` notes. It should rise against a falling melody and fall against a rising one."""
+    if count > len(COUNTER) - rising:  # longer than the note list: even steps over the same range
+        return list(np.geomspace(COUNTER[-1], COUNTER[0], count)[:: 1 if rising else -1])
     return sorted(COUNTER[-count - 1:-1]) if rising else COUNTER[:count]
 
 
@@ -91,60 +77,6 @@ def saturate(x, drive, asymmetry):
     x = x / np.abs(x).max()
     y = np.tanh(drive * (x + asymmetry)) - np.tanh(drive * asymmetry)
     return y - np.convolve(y, np.ones(480) / 480, mode="same")  # remove the DC offset
-
-
-def announcement(first, second, note, count=len(ANNOUNCE)):
-    """Two short rising chirps with a pause between them, to catch attention before an announcement."""
-    length = int(RATE * note * count)
-    start = length + int(RATE * ANNOUNCE_PAUSE)
-    out = np.zeros(start + len(second))
-    out[: len(first)] += first / peak(first)
-    out[start:] += second / peak(second)
-    return level(out, RMS_ANNOUNCE, (start + length) / RATE)
-
-
-def thinking_stream(run, letters, step, seconds=60.0, start_db=-12, end_db=-24, fall_seconds=30):
-    """Long thinking sound, meant to be cut off by the answer.
-
-    One rising run at full level, then an endless stream of rising runs of 5 to 7 random notes. Its volume follows
-    half sine waves whose period grows from 1 s to 3 s while the level drops from start_db to end_db.
-    `run(letters, seed)` returns the samples of one run.
-    """
-    rng = np.random.default_rng(12)
-    intro = run(letters, 50)
-    intro = intro / peak(intro)
-    intro_length = int(RATE * step * len(letters))
-
-    stream = np.zeros(int(RATE * (seconds + 1)))
-    pos, i = 0, 0
-    while pos < len(stream) - RATE:
-        count = int(rng.integers(5, 8))
-        chosen = sorted(rng.choice(list(letters), count, replace=False), key=letters.index)
-        x = run("".join(chosen), 100 + i)
-        x = x / peak(x)
-        end = min(len(stream), pos + len(x))
-        stream[pos:end] += x[: end - pos]
-        pos += int(RATE * step * count)
-        i += 1
-
-    envelope = np.zeros(len(stream))
-    start = pos = intro_length + int(RATE * 0.15)
-    period = 1.0
-    while pos < len(stream):
-        n = int(RATE * period)
-        k = np.arange(min(n, len(stream) - pos))
-        progress = min(1.0, (pos - start) / RATE / fall_seconds)
-        gain = 10 ** ((start_db + (end_db - start_db) * progress) / 20)
-        envelope[pos:pos + len(k)] = np.maximum(0, np.sin(2 * np.pi * k / n))
-        envelope[pos:pos + len(k)] *= gain
-        pos += n
-        period = min(3.0, period * 1.2)
-
-    out = stream * envelope
-    out[: len(intro)] += intro
-    out = fade_out(out[: int(RATE * seconds)], 0.05)
-    out *= RMS_THINKING_INTRO / rms(out[:intro_length])
-    return level(out, rms(out))
 
 
 def to_16k(x):

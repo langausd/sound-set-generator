@@ -2,11 +2,13 @@
 
 *[Deutsche Fassung](README.de.md)*
 
-Wake, end, thinking and announcement sounds for voice satellites, in the style of a science fiction ship's computer.
+Wake, end, confirmation, thinking and announcement sounds for voice satellites, in the style of a science fiction ship's computer.
 For [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
 [ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements.
 
 Everything is synthesized from scratch with numpy. No samples or recordings were used.
+
+To listen, clone or download the repository and open `index.html` in a browser.
 
 ## The sets
 
@@ -18,12 +20,14 @@ Everything is synthesized from scratch with numpy. No samples or recordings were
 | **digital** | ring modulation, rough and technical |
 | **clean** | plain soft sine notes with a little echo |
 
-If you do not know where to start, take **glass**. Every set has the same five sounds:
+If you do not know where to start, take **glass**. Every set has the same sounds:
 
 | File | Length | Sound |
 |---|---|---|
 | `*_wake.wav` | 0.3 s | rises: the satellite listens |
 | `*_end.wav` | 0.2 to 0.3 s | falls, quieter: the conversation is over |
+| `*_ack.wav` | 0.2 to 0.3 s | one short step up: done, accepted |
+| `*_nack.wav` | 0.4 to 0.5 s | two low, falling blips: refused or failed |
 | `*_announce.wav` | 0.4 to 0.5 s | two short rising chirps before an announcement |
 | `*_thinking.wav` | 0.5 to 0.6 s | up, down, up again, very quiet: the command has arrived |
 | `*_thinking_long.wav` | 60 s | the same purpose for long waits, meant to be cut off by the answer |
@@ -51,6 +55,8 @@ PROCESSING_SOUND=/path/to/sounds/glass/glass_thinking_long.wav
 In LVA 2.2.1, the end sound plays only when a conversation ends without a spoken answer. The thinking sound plays after
 every command and is replaced by the answer. In daily use here: wake and end sound with LVA 2.1.1. The thinking sound runs
 with a local patch, the standard option above is untested.
+
+There is no option for `ack` and `nack`. They are meant for your own automations.
 
 ### Home Assistant announcements
 
@@ -98,14 +104,13 @@ python3 generate.py glass -o out --thinking-seconds 20
 python3 -m unittest                        # do the files in sounds/ match the code?
 ```
 
-Each set is one small file in `tones/`, with its parameters at the top. Melodies are strings of note names from `z` (low)
-to `g` (high). A new wake sound for *glass* is one line in `tones/glass.py`:
+Each set is one small file in `tones/sets/`, with its parameters at the top. Melodies are strings of note names from `z`
+(low) to `g` (high), for example `"abacdce"`.
 
-```python
-letters = "zabacdcef"
-```
+It is easy to extend in both directions, see [CONTRIBUTING.md](CONTRIBUTING.md):
 
-After a change, run `python3 generate.py` again, otherwise the test reports a mismatch.
+- **A new set** is one file in `tones/sets/` with about 20 lines. All its sounds come from a single function.
+- **A new kind of sound**, for example for a timer, is one line in `tones/events.py`. Every set gets it in its own voice.
 
 ## What worked in the listening tests
 

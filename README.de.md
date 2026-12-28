@@ -2,11 +2,13 @@
 
 *[English version](README.md)*
 
-Start-, Ende-, Denk- und Hinweistöne für Sprachsatelliten, im Stil eines Bordcomputers aus der Science-Fiction. Für
+Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, im Stil eines Bordcomputers aus der Science-Fiction. Für
 [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA), [ESPHome](https://esphome.io/) und
 Ansagen aus [Home Assistant](https://www.home-assistant.io/).
 
 Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder Aufnahmen darin.
+
+Zum Anhören das Repository klonen oder herunterladen und `index.html` im Browser öffnen.
 
 ## Die Klangsets
 
@@ -18,12 +20,14 @@ Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder A
 | **digital** | Ringmodulation, rau und technisch |
 | **clean** | schlichte weiche Sinustöne mit etwas Echo |
 
-Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen fünf Töne:
+Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen Töne:
 
 | Datei | Länge | Ton |
 |---|---|---|
 | `*_wake.wav` | 0,3 s | steigt: Der Satellit hört zu |
 | `*_end.wav` | 0,2 bis 0,3 s | fällt, leiser: Das Gespräch ist zu Ende |
+| `*_ack.wav` | 0,2 bis 0,3 s | ein kurzer Schritt nach oben: Erledigt, angenommen |
+| `*_nack.wav` | 0,4 bis 0,5 s | zwei tiefe, fallende Töne: Abgelehnt oder fehlgeschlagen |
 | `*_announce.wav` | 0,4 bis 0,5 s | zwei kurze steigende Läufe vor einer Ansage |
 | `*_thinking.wav` | 0,5 bis 0,6 s | auf, ab, wieder auf, sehr leise: Der Befehl ist angekommen |
 | `*_thinking_long.wav` | 60 s | gleicher Zweck für lange Wartezeiten, die Antwort soll ihn abbrechen |
@@ -51,6 +55,8 @@ PROCESSING_SOUND=/pfad/zu/sounds/glass/glass_thinking_long.wav
 In LVA 2.2.1 kommt der Ende-Ton nur, wenn ein Gespräch ohne gesprochene Antwort endet. Der Denk-Ton spielt nach jedem
 Befehl und wird von der Antwort abgelöst. Hier im Alltag im Einsatz: Start- und Ende-Ton mit LVA 2.1.1. Der Denk-Ton läuft
 hier über einen eigenen Patch, die Standard-Option oben ist nicht getestet.
+
+Für `ack` und `nack` gibt es keine Option. Sie sind für eigene Automationen gedacht.
 
 ### Ansagen aus Home Assistant
 
@@ -98,14 +104,14 @@ python3 generate.py glass -o out --thinking-seconds 20
 python3 -m unittest                        # passen die Dateien in sounds/ zum Code?
 ```
 
-Jedes Set ist eine kleine Datei in `tones/`, die Parameter stehen oben. Melodien sind Zeichenketten aus Tonnamen von `z`
-(tief) bis `g` (hoch). Ein neuer Startton für *glass* ist eine Zeile in `tones/glass.py`:
+Jedes Set ist eine kleine Datei in `tones/sets/`, die Parameter stehen oben. Melodien sind Zeichenketten aus Tonnamen von
+`z` (tief) bis `g` (hoch), zum Beispiel `"abacdce"`.
 
-```python
-letters = "zabacdcef"
-```
+Erweitern geht in beide Richtungen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch):
 
-Nach einer Änderung `python3 generate.py` erneut ausführen, sonst meldet der Test eine Abweichung.
+- **Ein neues Set** ist eine Datei in `tones/sets/` mit rund 20 Zeilen. Alle Töne entstehen aus einer einzigen Funktion.
+- **Eine neue Art von Ton**, zum Beispiel für einen Timer, ist eine Zeile in `tones/events.py`. Jedes Set bekommt ihn in
+  seinem eigenen Klang.
 
 ## Was sich in den Hörtests bewährt hat
 

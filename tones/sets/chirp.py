@@ -1,9 +1,9 @@
-"""Set "chirp": FM synthesis in the style of 1980s digital synthesizers, melody and counter layer as in "duet"."""
+"""FM synthesis, 1980s digital synthesizer."""
 
 import numpy as np
 
-from .dsp import (ANNOUNCE, COUNTER, HALF_OCTAVE_DOWN, RMS_END, RMS_THINKING, RMS_WAKE, STREAM, STREAM_NOTE, THINKING,
-                  THINKING_COUNTER, THINKING_NOTE, announcement, counter, lowpass, mix, pitches, rms, thinking_stream)
+from ..dsp import HALF_OCTAVE_DOWN, lowpass, mix, pitches, rms
+from ..patterns import standard_set
 
 RATE = 96000            # twice the output rate, against aliasing of the FM side bands
 NOTE = 0.026            # seconds per note
@@ -17,7 +17,7 @@ DECAY = 0.045           # rings beyond the note
 COMB = (0.0016, 0.4)    # delay and feedback of the metallic resonance
 
 
-def note(freq, voices, step):
+def tone(freq, voices, step):
     t = np.arange(int(RATE * (step + DECAY))) / RATE
     f = freq * (1 + PITCH[0] * np.exp(-t / PITCH[1]))
     out = np.zeros(len(t))
@@ -32,7 +32,7 @@ def sequence(freqs, voices, step):
     n = int(RATE * step)
     out = np.zeros(n * len(freqs) + int(RATE * (DECAY + 0.01)))
     for i, f in enumerate(freqs):
-        x = note(f, voices, step)
+        x = tone(f, voices, step)
         out[i * n:i * n + len(x)] += x
     return out
 
@@ -52,41 +52,17 @@ def halve_rate(x):
     return np.fft.irfft(spectrum, len(x))[::2]
 
 
-def build(letters, counter_freqs, step=NOTE):
-    loud = sequence(pitches(letters, HALF_OCTAVE_DOWN), LOUD, step)
-    x = comb(mix(loud, sequence(counter_freqs, QUIET, step), COUNTER_DB), *COMB)
+def build(letters, counter_freqs, note, seed):
+    loud = sequence(pitches(letters, HALF_OCTAVE_DOWN), LOUD, note)
+    x = comb(mix(loud, sequence(counter_freqs, QUIET, note), COUNTER_DB), *COMB)
     x = lowpass(x, 11000, RATE)
     k = int(RATE * 0.004)
     x[-k:] *= np.linspace(1, 0, k)
     return halve_rate(np.concatenate([np.zeros(int(RATE * 0.002)), x, np.zeros(int(RATE * 0.02))]))
 
 
-def scale(x, target):
-    return x * (target / rms(x))
+def level(x, target):
+    return x * (target / rms(x))  # build() has already added the silence at the end
 
 
-def wake():
-    return scale(build("abacdce", counter(7, rising=False)), RMS_WAKE)
-
-
-def end():
-    return scale(build("ecba", counter(4, rising=True)), RMS_END)
-
-
-def announce():
-    x = build(ANNOUNCE, counter(len(ANNOUNCE), rising=False))
-    return announcement(x, x, NOTE)
-
-
-def thinking():
-    return scale(build(THINKING, THINKING_COUNTER, THINKING_NOTE), RMS_THINKING)
-
-
-def thinking_long(seconds=60.0):
-    def run(letters, seed):
-        return build(letters, COUNTER[: len(letters)], STREAM_NOTE)
-
-    return thinking_stream(run, STREAM, STREAM_NOTE, seconds)
-
-
-SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}
+SOUNDS = standard_set(build, NOTE, level=level)
