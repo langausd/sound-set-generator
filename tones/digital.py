@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from .dsp import RATE, RMS_END, RMS_WAKE, bitcrush, fade_out, level, lowpass
+from .dsp import (ANNOUNCE, RATE, RMS_END, RMS_THINKING, RMS_WAKE, STREAM, STREAM_NOTE, THINKING, THINKING_NOTE,
+                  announcement, bitcrush, fade_out, level, lowpass, thinking_stream)
 
 NOTE = 0.030                # seconds per note
 REGISTER = (800, 3600)      # Hz, lowest and highest carrier
@@ -27,32 +28,44 @@ def note(freq, ratios, beat, seconds, rng):
     return x
 
 
-def sequence(count, rising, rng):
+def positions(letters, scale):
+    """Melody letters -> positions in the register, 0 = lowest and 1 = highest letter of the scale."""
+    return np.array([scale.index(x) for x in letters]) / (len(scale) - 1)
+
+
+def build(pos, seed, seconds=NOTE):
+    rng = np.random.default_rng(seed)
     low, high = np.log2(REGISTER[0]), np.log2(REGISTER[1])
-    pos = np.linspace(0, 1, count)
-    if not rising:
-        pos = pos[::-1]
-    pos = np.clip(pos + rng.normal(0, 0.12, count), 0, 1)
-    return 2 ** (low + pos * (high - low))
-
-
-def build(count, rising, target):
-    rng = np.random.default_rng(SEED + (100 if rising else 0))
-    x = np.concatenate([note(f, RATIOS, BEAT, NOTE, rng) for f in sequence(count, rising, rng)])
+    pos = np.clip(pos + rng.normal(0, 0.12, len(pos)), 0, 1)  # slightly irregular
+    x = np.concatenate([note(f, RATIOS, BEAT, seconds, rng) for f in 2 ** (low + pos * (high - low))])
     x = bitcrush(lowpass(x, 7500), CRUSH)
     out = np.concatenate([x, np.zeros(int(RATE * 0.03))])
     for delay, gain in ((0.009, 0.2), (0.017, 0.1)):
         k = int(RATE * delay)
         out[k:k + len(x)] += gain * x
-    return level(fade_out(out, 0.004), target)
+    return fade_out(out, 0.004)
 
 
 def wake():
-    return build(10, True, RMS_WAKE)
+    return level(build(np.linspace(0, 1, 10), SEED + 100), RMS_WAKE)
 
 
 def end():
-    return build(8, False, RMS_END)
+    return level(build(np.linspace(0, 1, 8)[::-1], SEED), RMS_END)
 
 
-SOUNDS = {"wake": wake, "end": end}
+def announce():
+    x = build(np.linspace(0, 1, len(ANNOUNCE)), SEED + 200)
+    return announcement(x, x, NOTE)
+
+
+def thinking():
+    return level(build(positions(THINKING, "abcde"), SEED + 300, THINKING_NOTE), RMS_THINKING)
+
+
+def thinking_long(seconds=60.0):
+    return thinking_stream(lambda letters, seed: build(positions(letters, STREAM), seed, STREAM_NOTE), STREAM,
+                           STREAM_NOTE, seconds)
+
+
+SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}

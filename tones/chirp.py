@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from .dsp import HALF_OCTAVE_DOWN, RMS_END, RMS_THINKING, RMS_WAKE, counter, lowpass, mix, pitches
-from .duet import THINKING, THINKING_COUNTER
+from .dsp import (ANNOUNCE, COUNTER, HALF_OCTAVE_DOWN, RMS_END, RMS_THINKING, RMS_WAKE, STREAM, STREAM_NOTE, THINKING,
+                  THINKING_COUNTER, THINKING_NOTE, announcement, counter, lowpass, mix, pitches, rms, thinking_stream)
 
 RATE = 96000            # twice the output rate, against aliasing of the FM side bands
 NOTE = 0.026            # seconds per note
@@ -40,8 +40,9 @@ def sequence(freqs, voices, step):
 def comb(x, delay, feedback):
     d = int(RATE * delay)
     y = np.copy(x)
-    for i in range(d, len(y)):
-        y[i] += feedback * y[i - d]
+    for i in range(d, len(y), d):  # one delay length at a time
+        block = y[i:i + d]
+        block += feedback * y[i - d:i - d + len(block)]
     return y * (1 - feedback)
 
 
@@ -51,26 +52,41 @@ def halve_rate(x):
     return np.fft.irfft(spectrum, len(x))[::2]
 
 
-def build(letters, counter_freqs, target, step=NOTE):
+def build(letters, counter_freqs, step=NOTE):
     loud = sequence(pitches(letters, HALF_OCTAVE_DOWN), LOUD, step)
     x = comb(mix(loud, sequence(counter_freqs, QUIET, step), COUNTER_DB), *COMB)
     x = lowpass(x, 11000, RATE)
     k = int(RATE * 0.004)
     x[-k:] *= np.linspace(1, 0, k)
-    x = halve_rate(np.concatenate([np.zeros(int(RATE * 0.002)), x, np.zeros(int(RATE * 0.02))]))
-    return x * (target / np.sqrt((x ** 2).mean()))
+    return halve_rate(np.concatenate([np.zeros(int(RATE * 0.002)), x, np.zeros(int(RATE * 0.02))]))
+
+
+def scale(x, target):
+    return x * (target / rms(x))
 
 
 def wake():
-    return build("abacdce", counter(7, rising=False), RMS_WAKE)
+    return scale(build("abacdce", counter(7, rising=False)), RMS_WAKE)
 
 
 def end():
-    return build("ecba", counter(4, rising=True), RMS_END)
+    return scale(build("ecba", counter(4, rising=True)), RMS_END)
+
+
+def announce():
+    x = build(ANNOUNCE, counter(len(ANNOUNCE), rising=False))
+    return announcement(x, x, NOTE)
 
 
 def thinking():
-    return build(THINKING, THINKING_COUNTER, RMS_THINKING, step=0.040)
+    return scale(build(THINKING, THINKING_COUNTER, THINKING_NOTE), RMS_THINKING)
 
 
-SOUNDS = {"wake": wake, "end": end, "thinking": thinking}
+def thinking_long(seconds=60.0):
+    def run(letters, seed):
+        return build(letters, COUNTER[: len(letters)], STREAM_NOTE)
+
+    return thinking_stream(run, STREAM, STREAM_NOTE, seconds)
+
+
+SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}

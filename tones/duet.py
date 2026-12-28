@@ -3,8 +3,8 @@
 import numpy as np
 
 from . import clean, digital
-from .dsp import (COUNTER, HALF_OCTAVE_DOWN, RMS_END, RMS_THINKING, RMS_WAKE, counter, level, lowpass, mix, peak,
-                  pitches, thinking_stream)
+from .dsp import (ANNOUNCE, COUNTER, HALF_OCTAVE_DOWN, RMS_END, RMS_THINKING, RMS_WAKE, STREAM, STREAM_NOTE, THINKING,
+                  THINKING_COUNTER, THINKING_NOTE, announcement, counter, level, lowpass, mix, pitches, thinking_stream)
 
 COUNTER_DB = -6
 
@@ -28,22 +28,20 @@ def end():
     return level(build("ecba", counter(4, rising=True), 43), RMS_END)
 
 
-THINKING = "abcdcbabcde"  # up, down, up again; the counter layer does the opposite
-THINKING_COUNTER = [7470, 6420, 5790, 5150, 5790, 6420, 7470, 6420, 5790, 5150, 4810]
+def announce():
+    x = build(ANNOUNCE, counter(len(ANNOUNCE), rising=False), 45)
+    return announcement(x, x, clean.NOTE)
 
 
 def thinking():
-    return level(build(THINKING, THINKING_COUNTER, 44, note=0.040), RMS_THINKING)
+    return level(build(THINKING, THINKING_COUNTER, 44, THINKING_NOTE), RMS_THINKING)
 
 
 def thinking_long(seconds=60.0):
-    step = 0.035
-
     def run(letters, seed):
-        x = build(letters, COUNTER[: len(letters)], seed, step)
-        return x / peak(x)
+        return build(letters, COUNTER[: len(letters)], seed, STREAM_NOTE)
 
-    return thinking_stream(run, "abcdefg", step, seconds)
+    return thinking_stream(run, STREAM, STREAM_NOTE, seconds)
 
 
-SOUNDS = {"wake": wake, "end": end, "thinking": thinking, "thinking_long": thinking_long}
+SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}

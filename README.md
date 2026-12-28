@@ -10,21 +10,29 @@ Everything is synthesized from scratch with numpy. No samples or recordings were
 
 ## The sets
 
-| Set | Character | Wake | End | Thinking | Announcement |
-|---|---|---|---|---|---|
-| **glass** | short crystal notes, clear and unobtrusive | 0.33 s | 0.26 s | 60 s | 0.43 s |
-| **duet** | soft melody with a metallic counter layer | 0.35 s | 0.27 s | 0.6 s and 60 s | – |
-| **chirp** | FM synthesis, 1980s digital synthesizer | 0.26 s | 0.18 s | 0.5 s | – |
-| **digital** | ring modulation, rough and technical | 0.35 s | 0.29 s | – | – |
-| **clean** | plain soft sine notes with a little echo | 0.35 s | 0.27 s | – | – |
+| Set | Character |
+|---|---|
+| **glass** | short crystal notes, clear and unobtrusive |
+| **duet** | soft melody with a metallic counter layer |
+| **chirp** | FM synthesis, 1980s digital synthesizer |
+| **digital** | ring modulation, rough and technical |
+| **clean** | plain soft sine notes with a little echo |
 
-The wake sound rises, the end sound falls and is quieter. If you do not know where to start, take **glass**.
+If you do not know where to start, take **glass**. Every set has the same five sounds:
+
+| File | Length | Sound |
+|---|---|---|
+| `*_wake.wav` | 0.3 s | rises: the satellite listens |
+| `*_end.wav` | 0.2 to 0.3 s | falls, quieter: the conversation is over |
+| `*_announce.wav` | 0.4 to 0.5 s | two short rising chirps before an announcement |
+| `*_thinking.wav` | 0.5 to 0.6 s | up, down, up again, very quiet: the command has arrived |
+| `*_thinking_long.wav` | 60 s | the same purpose for long waits, meant to be cut off by the answer |
 
 - `sounds/<set>/`: 48 kHz, mono, 16 bit, moderate level for normal speakers
-- `sounds/16k/`: 16 kHz and as loud as possible, for the tiny speakers of ESP32 devices (without the thinking sounds)
+- `sounds/16k/`: 16 kHz and as loud as possible, for the tiny speakers of ESP32 devices (without `*_thinking_long`)
 
-The 60-second thinking sounds (`*_thinking_long.wav`) are meant to be cut off by the answer. They start with one clear
-run and then fade into quiet waves, so a long wait stays audible without getting on your nerves.
+The long thinking sounds start with one clear run and then fade into quiet waves, so a long wait stays audible without
+getting on your nerves.
 
 ## Use
 

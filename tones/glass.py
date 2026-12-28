@@ -2,8 +2,9 @@
 
 import numpy as np
 
-from .dsp import (HALF_OCTAVE_DOWN, RATE, RMS_ANNOUNCE, RMS_END, RMS_WAKE, fade_out, level, mix, peak, pitches,
-                  saturate, thinking_stream)
+from .dsp import (ANNOUNCE, HALF_OCTAVE_DOWN, RATE, RMS_END, RMS_THINKING, RMS_WAKE, STREAM_NOTE, THINKING,
+                  THINKING_COUNTER, THINKING_NOTE, announcement, fade_out, level, mix, peak, pitches, saturate,
+                  thinking_stream)
 
 STEP = 0.024                                                   # seconds per note
 PARTIALS = [(1.0, 1.0), (2.76, 0.32), (5.40, 0.16), (8.93, 0.07)]  # (ratio, level): struck crystal
@@ -46,11 +47,11 @@ def trim(x, threshold_db=-60):
     return fade_out(x[: loud[-1] + 1], 0.03, power=2)
 
 
-def build(letters, seed, step=STEP, rising=True):
-    """`rising` is the direction of the melody, the counter layer always moves the other way."""
+def build(letters, seed, step=STEP, counter=None):
+    """Without `counter` (frequencies), the counter layer falls evenly against a rising melody."""
     rng = np.random.default_rng(seed)
-    n = len(letters)
-    counter = np.geomspace(10000, 4810, n) if rising else np.geomspace(4810, 9370, n)
+    if counter is None:
+        counter = np.geomspace(10000, 4810, len(letters))
     loud = sequence(pitches(letters, HALF_OCTAVE_DOWN), step, DECAY, rng)
     quiet = sequence(counter, step, DECAY * 0.6, rng, brightness=0.5)
     return trim(saturate(mix(loud, quiet, COUNTER_DB, measure=peak), DRIVE, ASYMMETRY))
@@ -63,29 +64,20 @@ def wake():
 
 def end():
     letters = "fecbaz"
-    return level(build(letters, 43, rising=False), RMS_END, STEP * len(letters) + 0.02)
+    rising = np.geomspace(4810, 9370, len(letters))
+    return level(build(letters, 43, counter=rising), RMS_END, STEP * len(letters) + 0.02)
 
 
 def announce():
-    """Two short rising chirps before an announcement."""
-    letters, pause = "zbdf", 0.12
-    first, second = (x / peak(x) for x in (build(letters, 70), build(letters, 71)))
-    length = int(RATE * STEP * len(letters))
-    start = length + int(RATE * pause)
-    out = np.zeros(start + len(second))
-    out[: len(first)] += first
-    out[start:] += second
-    return level(out, RMS_ANNOUNCE, (start + length) / RATE)
+    return announcement(build(ANNOUNCE, 70), build(ANNOUNCE, 71), STEP)
+
+
+def thinking():
+    return level(build(THINKING, 44, THINKING_NOTE, THINKING_COUNTER), RMS_THINKING)
 
 
 def thinking_long(seconds=60.0):
-    step = 0.035
-
-    def run(letters, seed):
-        x = build(letters, seed, step)
-        return x / peak(x)
-
-    return thinking_stream(run, "zabcdef", step, seconds)
+    return thinking_stream(lambda letters, seed: build(letters, seed, STREAM_NOTE), "zabcdef", STREAM_NOTE, seconds)
 
 
-SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking_long": thinking_long}
+SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}

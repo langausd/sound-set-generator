@@ -10,21 +10,29 @@ Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder A
 
 ## Die Klangsets
 
-| Set | Klang | Start | Ende | Denken | Hinweis |
-|---|---|---|---|---|---|
-| **glass** | kurze Kristalltöne, klar und unaufdringlich | 0,33 s | 0,26 s | 60 s | 0,43 s |
-| **duet** | weiche Melodie mit metallischer Gegenstimme | 0,35 s | 0,27 s | 0,6 s und 60 s | – |
-| **chirp** | FM-Synthese, digitaler Synthesizer der 80er | 0,26 s | 0,18 s | 0,5 s | – |
-| **digital** | Ringmodulation, rau und technisch | 0,35 s | 0,29 s | – | – |
-| **clean** | schlichte weiche Sinustöne mit etwas Echo | 0,35 s | 0,27 s | – | – |
+| Set | Klang |
+|---|---|
+| **glass** | kurze Kristalltöne, klar und unaufdringlich |
+| **duet** | weiche Melodie mit metallischer Gegenstimme |
+| **chirp** | FM-Synthese, digitaler Synthesizer der 80er |
+| **digital** | Ringmodulation, rau und technisch |
+| **clean** | schlichte weiche Sinustöne mit etwas Echo |
 
-Der Startton steigt, der Ende-Ton fällt und ist leiser. Wer nicht weiß, womit er anfangen soll, nimmt **glass**.
+Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen fünf Töne:
+
+| Datei | Länge | Ton |
+|---|---|---|
+| `*_wake.wav` | 0,3 s | steigt: Der Satellit hört zu |
+| `*_end.wav` | 0,2 bis 0,3 s | fällt, leiser: Das Gespräch ist zu Ende |
+| `*_announce.wav` | 0,4 bis 0,5 s | zwei kurze steigende Läufe vor einer Ansage |
+| `*_thinking.wav` | 0,5 bis 0,6 s | auf, ab, wieder auf, sehr leise: Der Befehl ist angekommen |
+| `*_thinking_long.wav` | 60 s | gleicher Zweck für lange Wartezeiten, die Antwort soll ihn abbrechen |
 
 - `sounds/<set>/`: 48 kHz, mono, 16 Bit, mittlerer Pegel für normale Lautsprecher
-- `sounds/16k/`: 16 kHz und so laut wie möglich, für die winzigen Lautsprecher von ESP32-Geräten (ohne Denk-Töne)
+- `sounds/16k/`: 16 kHz und so laut wie möglich, für die winzigen Lautsprecher von ESP32-Geräten (ohne `*_thinking_long`)
 
-Die Denk-Töne mit 60 Sekunden (`*_thinking_long.wav`) sind dafür gedacht, dass die Antwort sie abbricht. Sie beginnen mit
-einem klaren Lauf und gehen in leise Wellen über. So bleibt eine lange Wartezeit hörbar, ohne zu nerven.
+Die langen Denk-Töne beginnen mit einem klaren Lauf und gehen in leise Wellen über. So bleibt eine lange Wartezeit hörbar,
+ohne zu nerven.
 
 ## Einsetzen
 

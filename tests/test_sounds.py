@@ -34,7 +34,7 @@ class TestSounds(unittest.TestCase):
         for name, module in SETS.items():
             peaks = []
             for event in module.SOUNDS:
-                if event.startswith("thinking"):
+                if event == "thinking_long":
                     continue
                 with self.subTest(set=name, event=event):
                     x, params = read(SOUNDS / "16k" / f"{name}_{event}_16k.wav")
@@ -46,7 +46,7 @@ class TestSounds(unittest.TestCase):
 
     def test_no_stray_files(self):
         expected = {f"{n}/{n}_{e}.wav" for n, m in SETS.items() for e in m.SOUNDS}
-        expected |= {f"16k/{n}_{e}_16k.wav" for n, m in SETS.items() for e in m.SOUNDS if not e.startswith("thinking")}
+        expected |= {f"16k/{n}_{e}_16k.wav" for n, m in SETS.items() for e in m.SOUNDS if e != "thinking_long"}
         self.assertEqual({str(p.relative_to(SOUNDS)) for p in SOUNDS.rglob("*.wav")}, expected)
 
 

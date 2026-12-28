@@ -35,7 +35,7 @@ def main():
         for event, build in SETS[name].SOUNDS.items():
             x = build(args.thinking_seconds) if event == "thinking_long" else build()
             save(args.out / name / f"{name}_{event}.wav", x)
-            if not event.startswith("thinking"):
+            if event != "thinking_long":
                 short[event] = to_16k(x)
         # 16 kHz files for small speakers: as loud as possible, one gain per set keeps the balance between the sounds
         gain = SPEAKER_PEAK / max(np.abs(x).max() for x in short.values())

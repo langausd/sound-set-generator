@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from .dsp import RATE, RMS_END, RMS_WAKE, fade_out, level, pitches
+from .dsp import (ANNOUNCE, RATE, RMS_END, RMS_THINKING, RMS_WAKE, STREAM, STREAM_NOTE, THINKING, THINKING_NOTE,
+                  announcement, fade_out, level, pitches, thinking_stream)
 
 NOTE = 0.026  # seconds per note
 
@@ -36,12 +37,29 @@ def room(x):
     return fade_out(out, 0.04, power=2)
 
 
+def build(letters, note=NOTE):
+    return room(melody(pitches(letters), note))
+
+
 def wake():
-    return level(room(melody(pitches("abacdce"))), RMS_WAKE)
+    return level(build("abacdce"), RMS_WAKE)
 
 
 def end():
-    return level(room(melody(pitches("ecba"))), RMS_END)
+    return level(build("ecba"), RMS_END)
 
 
-SOUNDS = {"wake": wake, "end": end}
+def announce():
+    x = build(ANNOUNCE)
+    return announcement(x, x, NOTE)
+
+
+def thinking():
+    return level(build(THINKING, THINKING_NOTE), RMS_THINKING)
+
+
+def thinking_long(seconds=60.0):
+    return thinking_stream(lambda letters, seed: build(letters, STREAM_NOTE), STREAM, STREAM_NOTE, seconds)
+
+
+SOUNDS = {"wake": wake, "end": end, "announce": announce, "thinking": thinking, "thinking_long": thinking_long}
