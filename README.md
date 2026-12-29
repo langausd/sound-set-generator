@@ -2,8 +2,9 @@
 
 *[Deutsche Fassung](README.de.md)*
 
-Wake, end, confirmation, thinking and announcement sounds for voice satellites, in the style of a science fiction ship's computer.
-For [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
+Wake, end, confirmation, thinking and announcement sounds for voice satellites, from the computer of a science fiction
+spaceship to a glockenspiel or a singing whale. For
+[Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
 [ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements.
 
 Everything is synthesized from scratch with numpy. No samples or recordings were used.
@@ -24,6 +25,10 @@ Everything is synthesized from scratch with numpy. No samples or recordings were
 | **tng3** | like tng1 with every note at the same level, the clearest one |
 | **tng4** | purer notes and a soft start, the melody stands out |
 | **tng5** | denser rhythm, the chords interlock and end in a soft echo |
+| **glockenspiel** | bright metal bars, clear and friendly |
+| **trombone** | sliding notes and a plunger mute, with a wink |
+| **whale** | distant whale song with underwater reverb |
+| **synth** | warm, soft synthesizer chord |
 
 If you do not know where to start, take **glass**. Every set has the same sounds:
 
@@ -37,11 +42,16 @@ If you do not know where to start, take **glass**. Every set has the same sounds
 | `*_thinking.wav` | 0.5 to 0.6 s | up, down, up again, very quiet: the command has arrived |
 | `*_thinking_long.wav` | 60 s | the same purpose for long waits, meant to be cut off by the answer |
 
+The lengths are those of the computer sets, *glass* to *tng5*. The other four play their own melodies and take their
+time: glockenspiel, trombone and synth about 0.5 s for `wake` and up to 1.9 s for `announce`, the whale 1.5 s and 3.4 s
+including its reverb. If your satellite already listens while the wake sound is playing, a short one is better.
+
 - `sounds/<set>/`: 48 kHz, mono, 16 bit, moderate level for normal speakers
 - `sounds/16k/`: 16 kHz and as loud as possible, for the tiny speakers of ESP32 devices (without `*_thinking_long`)
 
-The long thinking sounds start with one clear run and then fade into quiet waves, so a long wait stays audible without
-getting on your nerves.
+The long thinking sounds quickly become very quiet, so a long wait stays audible without getting on your nerves. The
+computer sets fade into soft waves after one clear run, glockenspiel and trombone repeat a short theme every 3 seconds,
+the whale calls from far away, and the synth breathes softly from the start.
 
 ## Use
 
@@ -110,7 +120,7 @@ python3 -m unittest                        # do the files in sounds/ match the c
 ```
 
 Each set is one small file in `tones/sets/`, with its parameters at the top. Melodies are strings of note names from `z`
-(low) to `g` (high), for example `"abacdce"`.
+(low) to `g` (high), for example `"abacdce"`. Glockenspiel, trombone and synth use real notes such as `"C6"`.
 
 It is easy to extend in both directions, see [CONTRIBUTING.md](CONTRIBUTING.md):
 
@@ -140,6 +150,20 @@ The *tng* series followed in three rounds of side-by-side comparison with the co
   and said nothing, a held high chord at the end was too beepy.
 - **Two short runs for no:** `nack` is like a hummed "uh-uh", the second run lower and calmer than the first. With held
   notes it sounded too harmonious, the quick runs of the other sounds were missing.
+
+*Glockenspiel*, *trombone*, *whale* and *synth* were easy except for the long thinking sound, which took three rounds:
+
+- **A short theme that returns in slight variations** every 3 seconds. An endless stream of random notes got on the
+  nerves.
+- **Clear once, then 10 dB quieter at once**, and slowly fading from there.
+- **Mostly silence.** The average level matters, not the loudest moment. Sounds that filled 80 to 90 % of the time were
+  too intrusive, about 40 % was fine.
+- **The same voice as the other sounds.** A softer mallet just for the long sound no longer fitted the set.
+
+The timbres of glockenspiel and trombone follow measurements of real instruments, taken from the
+[Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa. The whale calls follow
+a recording by [NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). Nothing from
+those recordings is part of the sounds.
 
 ## License
 

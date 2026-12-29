@@ -43,8 +43,9 @@ def main():
     parser.add_argument("--thinking-seconds", type=float, default=60.0, help="length of thinking_long (default: 60)")
     args = parser.parse_args()
     if args.list:
+        width = max(map(len, SETS))
         for name in SETS:
-            print(f"{name:10} {description(name)}")
+            print(f"{name:{width}}  {description(name)}")
         return
     unknown = set(args.sets) - set(SETS)
     if unknown:

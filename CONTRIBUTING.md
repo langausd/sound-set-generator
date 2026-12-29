@@ -53,6 +53,9 @@ More control:
   `level()` for the loudness.
 - **A variant of an existing set:** copy the file, or import its functions as `duet.py` does with `clean.py`.
   The tng sets share `tones/console.py`.
+- **An instrument with its own notes:** write one function per sound and pass them to `instrument_set` in
+  `tones/acoustic.py`, see `glockenspiel.py`. It brings every sound to the same loudness as in the other sets, measured in
+  dB(A). `recurring_theme` turns a short theme into the long thinking sound.
 
 ## Add a sound
 

@@ -2,7 +2,8 @@
 
 *[English version](README.md)*
 
-Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, im Stil eines Bordcomputers aus der Science-Fiction. Für
+Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, vom Bordcomputer aus der Science-Fiction bis zum
+Glockenspiel oder singenden Wal. Für
 [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA), [ESPHome](https://esphome.io/) und
 Ansagen aus [Home Assistant](https://www.home-assistant.io/).
 
@@ -24,6 +25,10 @@ Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder A
 | **tng3** | wie tng1, aber jeder Ton gleich laut, das klarste Set der Reihe |
 | **tng4** | reinere Töne und ein weicher Beginn, die Tonfolge kommt besser heraus |
 | **tng5** | dichterer Rhythmus, die Akkorde greifen ineinander und enden in einem leisen Echo |
+| **glockenspiel** | helle Metallstäbe, klar und freundlich |
+| **trombone** | Posaune mit gleitenden Tönen und Dämpfer, mit einem Augenzwinkern |
+| **whale** | ferner Walgesang mit Unterwasserhall |
+| **synth** | warmer, weicher Synthesizer-Akkord |
 
 Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen Töne:
 
@@ -37,11 +42,16 @@ Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die glei
 | `*_thinking.wav` | 0,5 bis 0,6 s | auf, ab, wieder auf, sehr leise: Der Befehl ist angekommen |
 | `*_thinking_long.wav` | 60 s | gleicher Zweck für lange Wartezeiten, die Antwort soll ihn abbrechen |
 
+Die Längen gelten für die Bordcomputer-Sets, *glass* bis *tng5*. Die anderen vier spielen eigene Melodien und lassen sich
+mehr Zeit: Glockenspiel, Posaune und Synthesizer etwa 0,5 s für `wake` und bis zu 1,9 s für `announce`, der Wal 1,5 s und
+3,4 s mit Nachhall. Hört der Satellit schon zu, während der Start-Ton noch läuft, ist ein kurzer besser.
+
 - `sounds/<set>/`: 48 kHz, mono, 16 Bit, mittlerer Pegel für normale Lautsprecher
 - `sounds/16k/`: 16 kHz und so laut wie möglich, für die winzigen Lautsprecher von ESP32-Geräten (ohne `*_thinking_long`)
 
-Die langen Denk-Töne beginnen mit einem klaren Lauf und gehen in leise Wellen über. So bleibt eine lange Wartezeit hörbar,
-ohne zu nerven.
+Die langen Denk-Töne werden schnell sehr leise. So bleibt eine lange Wartezeit hörbar, ohne zu nerven. Die
+Bordcomputer-Sets gehen nach einem klaren Lauf in sanfte Wellen über, Glockenspiel und Posaune wiederholen alle 3 Sekunden
+ein kurzes Thema, der Wal ruft aus der Ferne, und der Synthesizer atmet von Anfang an leise.
 
 ## Einsetzen
 
@@ -110,7 +120,7 @@ python3 -m unittest                        # passen die Dateien in sounds/ zum C
 ```
 
 Jedes Set ist eine kleine Datei in `tones/sets/`, die Parameter stehen oben. Melodien sind Zeichenketten aus Tonnamen von
-`z` (tief) bis `g` (hoch), zum Beispiel `"abacdce"`.
+`z` (tief) bis `g` (hoch), zum Beispiel `"abacdce"`. Glockenspiel, Posaune und Synthesizer verwenden echte Noten wie `"C6"`.
 
 Erweitern geht in beide Richtungen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch):
 
@@ -143,6 +153,18 @@ Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den K
   war zu kurz und sagte nichts aus, ein gehaltener hoher Akkord am Ende klang zu piepsig.
 - **Zwei kurze Läufe für Nein:** `nack` ist wie ein gesummtes „ämm-ämm“, der zweite Lauf tiefer und ruhiger als der
   erste. Mit gehaltenen Tönen klang es zu harmonisch, es fehlten die schnellen Folgen der übrigen Töne.
+
+*Glockenspiel*, *trombone*, *whale* und *synth* waren einfach, bis auf den langen Denk-Ton. Der brauchte drei Runden:
+
+- **Ein kurzes Thema, das in leichten Varianten wiederkehrt**, alle 3 Sekunden. Endlose Zufallsfolgen haben genervt.
+- **Einmal deutlich, dann sofort 10 dB leiser** und von da an langsam weiter abnehmend.
+- **Viel Stille.** Es zählt der mittlere Pegel, nicht die lauteste Stelle. Töne, die 80 bis 90 % der Zeit klangen, waren zu
+  aufdringlich, etwa 40 % waren angenehm.
+- **Der gleiche Klang wie die übrigen Töne.** Ein weicherer Schlägel nur für den langen Ton passte nicht mehr zum Set.
+
+Die Klangfarben von Glockenspiel und Posaune folgen Messungen an echten Instrumenten aus den
+[Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) der University of Iowa, die Walrufe einer Aufnahme
+von [NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). In den Tönen selbst steckt nichts aus diesen Aufnahmen.
 
 ## Lizenz
 
