@@ -2,8 +2,8 @@
 
 *[English version](README.md)*
 
-Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, vom Bordcomputer aus der Science-Fiction bis zur
-Panflöte, zum ganzen Orchester oder zum singenden Wal. Für
+Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, vom Bordcomputer aus der Science-Fiction bis zum
+ganzen Orchester, zum singenden Wal oder zur schnurrenden Katze. Für
 [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA), [ESPHome](https://esphome.io/) und
 Ansagen aus [Home Assistant](https://www.home-assistant.io/).
 
@@ -31,6 +31,8 @@ Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder A
 | **synth** | warmer, weicher Synthesizer-Akkord |
 | **panflute** | hauchige Panflöte, ruhig und naturnah |
 | **orchestra** | ein ganzes Orchester in kleinen Gesten, von der Harfe bis zur Pauke |
+| **cat** | gurrt, miaut und schnurrt wie eine Katze, die dich mag |
+| **zen** | japanischer Garten mit Wassertropfen, Bambus und Klangschale |
 
 Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen Töne:
 
@@ -45,16 +47,16 @@ Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die glei
 | `*_thinking_long.wav` | 60 s | gleicher Zweck für lange Wartezeiten, die Antwort soll ihn abbrechen |
 
 Die Längen gelten für die Bordcomputer-Sets, *glass* bis *tng5*. Die anderen spielen eigene Melodien und lassen sich mehr
-Zeit: 0,5 bis 0,9 s für `wake` und 1,1 bis 2,4 s für `announce`, der Wal 1,5 s und 3,4 s, jeweils mit Nachhall. Hört der
+Zeit: 0,4 bis 0,9 s für `wake` und 0,8 bis 2,4 s für `announce`, der Wal 1,5 s und 3,4 s, jeweils mit Nachhall. Hört der
 Satellit schon zu, während der Start-Ton noch läuft, ist ein kurzer besser.
 
 - `sounds/<set>/`: 48 kHz, mono, 16 Bit, mittlerer Pegel für normale Lautsprecher
 - `sounds/16k/`: 16 kHz und so laut wie möglich, für die winzigen Lautsprecher von ESP32-Geräten (ohne `*_thinking_long`)
 
 Die langen Denk-Töne werden schnell sehr leise. So bleibt eine lange Wartezeit hörbar, ohne zu nerven. Die
-Bordcomputer-Sets gehen nach einem klaren Lauf in sanfte Wellen über. Glockenspiel, Posaune und Panflöte wiederholen alle
-3 Sekunden ein kurzes Thema, im Orchester übernimmt es jedes Mal ein anderes Instrument. Der Wal ruft aus der Ferne, und
-der Synthesizer atmet von Anfang an leise.
+Bordcomputer-Sets gehen nach einem klaren Lauf in sanfte Wellen über. Glockenspiel, Posaune, Panflöte und Garten
+wiederholen alle 3 Sekunden ein kurzes Thema, im Orchester übernimmt es jedes Mal ein anderes Instrument. Der Wal ruft
+aus der Ferne, der Synthesizer atmet von Anfang an leise, und die Katze schnurrt sich in den Schlaf.
 
 ## Einsetzen
 
@@ -178,14 +180,35 @@ Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den K
 - **Das Thema wandern lassen.** Mit fast nur gezupften Streichern war das Orchester im langen Denk-Ton verschenkt. Jetzt
   wechseln sich Streicher, Klarinette, Harfe, Fagott, Flöte, Horn, Glockenspiel und eine Solo-Geige ab.
 
+*Cat* und *zen* ahmen die Natur nach. Die richtige Klangfarbe allein hat hier nicht gereicht:
+
+- **Kätzisch sprechen.** Mit einem kurzen, tiefen „Brrr“ bei geschlossenem Maul stimmen Katzen zu, mit „Brrrr-dib“
+  begrüßen sie Freunde. Ein steigendes `ack` wie in den anderen Sets hieße eher „Ich will was von dir“.
+- **Schnurren summt.** Die Impulse gleichen sich fast völlig, jedenfalls unter 300 Hz. Schwankten sie stärker oder
+  klangen sie länger nach, dann trommelte die Katze.
+- **Tiefe Dauertöne wirken lauter**, als dB(A) sagt. Das Schnurren musste 4 bis 6 dB leiser werden als die anderen
+  Denk-Töne.
+- **Ein Tropfen schwillt an, bevor er platzt**, und dabei klettert die Tonhöhe. War er gleich am Anfang am lautesten,
+  klang er wie ein Schuss.
+- **Der Nachklang verrät das Material.** Derselbe Schlag auf Bambus klang mit 40 ms Rauschen nach Händeklatschen, mit
+  einer Zeitkonstante von 50 ms nach Xylophon und mit 27 ms nach Bambus.
+- **Anders anfangen.** `ack` hatte im Garten zuerst die gleichen zwei Tropfen wie `wake`, nur mit einem Hauch von Bambus
+  davor, und war leicht damit zu verwechseln. Jetzt kommen erst zwei fallende Bambusschläge, dann ein Tropfen.
+
 Die Klangfarben von Glockenspiel, Posaune und dem größten Teil des Orchesters folgen Messungen an echten Instrumenten aus
 den [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) der University of Iowa. Die Panflöte folgt
 zwei Aufnahmen einer Siku, der Panflöte der Anden, auf Wikimedia Commons
 ([1](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Bajo_Malta_-_Ira_-_Sonido_individual_de_cada_ca%C3%B1a.wav),
 [2](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Sanja_-_Arca_-_Sonido_individual_de_cada_ca%C3%B1a.wav)),
 die Walrufe folgen einer Aufnahme von
-[NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). In den Tönen selbst steckt
-nichts aus diesen Aufnahmen.
+[NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). Katzen und Wassertropfen
+wurden in den Sammlungen [ESC-50](https://github.com/karolpiczak/ESC-50) und
+[FSD50K](https://zenodo.org/records/4060432) vermessen, und was Katzen sagen, stammt aus dem Projekt
+[Meowsic](https://vr.humlab.lu.se/projects/meowsic/) der Universität Lund. Der Garten folgt Aufnahmen einer
+[Wasserharfe](https://commons.wikimedia.org/wiki/File:Suikinkutsu_recording.ogg), eines
+[Bambusrohrs](https://archive.org/details/aporee_20944_24300) und einer
+[Klangschale](https://archive.org/details/hand-forged-nepalese-jambati-singing-bowl-385-hz-g4-133-mm-0109130532). In den
+Tönen selbst steckt nichts aus diesen Aufnahmen.
 
 ## Lizenz
 

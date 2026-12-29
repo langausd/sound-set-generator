@@ -55,7 +55,8 @@ More control:
   The tng sets share `tones/console.py`.
 - **An instrument with its own notes:** write one function per sound and pass them to `instrument_set` in
   `tones/acoustic.py`, see `glockenspiel.py`. It brings every sound to the same loudness as in the other sets, measured in
-  dB(A). `recurring_theme` turns a short theme into the long thinking sound.
+  dB(A). Lower those that still seem louder with `softer`, see `cat.py`. `recurring_theme` turns a short theme into the
+  long thinking sound.
 
 ## Add a sound
 

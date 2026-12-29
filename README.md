@@ -3,7 +3,7 @@
 *[Deutsche Fassung](README.de.md)*
 
 Wake, end, confirmation, thinking and announcement sounds for voice satellites, from the computer of a science fiction
-spaceship to a pan flute, a whole orchestra or a singing whale. For
+spaceship to a whole orchestra, a singing whale or a purring cat. For
 [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
 [ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements.
 
@@ -31,6 +31,8 @@ Everything is synthesized from scratch with numpy. No samples or recordings were
 | **synth** | warm, soft synthesizer chord |
 | **panflute** | breathy pan flute, calm and close to nature |
 | **orchestra** | a whole orchestra in small gestures, from the harp to the timpani |
+| **cat** | trills, meows and purrs like a cat that likes you |
+| **zen** | Japanese garden with water drops, bamboo and a singing bowl |
 
 If you do not know where to start, take **glass**. Every set has the same sounds:
 
@@ -45,16 +47,16 @@ If you do not know where to start, take **glass**. Every set has the same sounds
 | `*_thinking_long.wav` | 60 s | the same purpose for long waits, meant to be cut off by the answer |
 
 The lengths are those of the computer sets, *glass* to *tng5*. The others play their own melodies and take their time:
-0.5 to 0.9 s for `wake` and 1.1 to 2.4 s for `announce`, the whale 1.5 s and 3.4 s, all including the reverb. If your
+0.4 to 0.9 s for `wake` and 0.8 to 2.4 s for `announce`, the whale 1.5 s and 3.4 s, all including the reverb. If your
 satellite already listens while the wake sound is playing, a short one is better.
 
 - `sounds/<set>/`: 48 kHz, mono, 16 bit, moderate level for normal speakers
 - `sounds/16k/`: 16 kHz and as loud as possible, for the tiny speakers of ESP32 devices (without `*_thinking_long`)
 
 The long thinking sounds quickly become very quiet, so a long wait stays audible without getting on your nerves. The
-computer sets fade into soft waves after one clear run. Glockenspiel, trombone and pan flute repeat a short theme every
-3 seconds, in the orchestra another instrument takes it over each time. The whale calls from far away, and the synth
-breathes softly from the start.
+computer sets fade into soft waves after one clear run. Glockenspiel, trombone, pan flute and garden repeat a short
+theme every 3 seconds, in the orchestra another instrument takes it over each time. The whale calls from far away, the
+synth breathes softly from the start, and the cat purrs itself to sleep.
 
 ## Use
 
@@ -175,14 +177,35 @@ The *tng* series followed in three rounds of side-by-side comparison with the co
 - **Let the theme wander.** With mostly plucked strings, the long thinking sound wasted the orchestra. Now strings,
   clarinet, harp, bassoon, flute, horn, glockenspiel and a solo violin take turns.
 
+*Cat* and *zen* imitate nature. Here it was not enough to get the timbre right:
+
+- **Speak cat.** A short, low "brrh" behind a closed mouth is how cats agree, and "brrrr-dib" is how they greet a
+  friend. A rising `ack` like that of the other sets would mean "I want something".
+- **A purr hums.** Its pulses are nearly the same every time, at least below 300 Hz. When they varied more or rang
+  longer, the cat was drumming.
+- **Deep and steady sounds seem louder** than dB(A) says. The purr had to be 4 to 6 dB quieter than the other thinking
+  sounds.
+- **A drop swells before it bursts**, and its pitch climbs meanwhile. When it was loudest right at the start, it sounded
+  like a gunshot.
+- **The ring tells the material.** The same knock on bamboo was clapping hands with 40 ms of noise, a xylophone when its
+  tone rang with a time constant of 50 ms, and bamboo with 27 ms.
+- **Begin differently.** `ack` in the garden first had the same two drops as `wake`, after a faint knock, and was easily
+  mistaken for it. Now two falling knocks come first, then one drop.
+
 The timbres of glockenspiel, trombone and most of the orchestra follow measurements of real instruments, taken from the
 [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa. The pan flute follows
 two recordings of a siku, the pan flute of the Andes, on Wikimedia Commons
 ([1](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Bajo_Malta_-_Ira_-_Sonido_individual_de_cada_ca%C3%B1a.wav),
 [2](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Sanja_-_Arca_-_Sonido_individual_de_cada_ca%C3%B1a.wav)),
 and the whale calls follow one by
-[NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). Nothing from those
-recordings is part of the sounds.
+[NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). Cats and water drops were
+measured in the collections [ESC-50](https://github.com/karolpiczak/ESC-50) and
+[FSD50K](https://zenodo.org/records/4060432), and what cats say comes from the project
+[Meowsic](https://vr.humlab.lu.se/projects/meowsic/) of Lund University. The garden follows recordings of a
+[water harp](https://commons.wikimedia.org/wiki/File:Suikinkutsu_recording.ogg), a
+[bamboo tube](https://archive.org/details/aporee_20944_24300) and a
+[singing bowl](https://archive.org/details/hand-forged-nepalese-jambati-singing-bowl-385-hz-g4-133-mm-0109130532).
+Nothing from those recordings is part of the sounds.
 
 ## License
 

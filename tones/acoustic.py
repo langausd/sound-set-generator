@@ -138,10 +138,13 @@ def recurring_theme(seconds, play, order, every=2.9, first=-30.5, window=0.125):
     return fade(out[:int(RATE * seconds)], 0.05)
 
 
-def instrument_set(thinking_long, **sounds):
-    """SOUNDS of a set, made from one function per event. Brings every sound to its LOUDNESS."""
+def instrument_set(thinking_long, softer=None, **sounds):
+    """SOUNDS of a set, made from one function per event. Brings every sound to its LOUDNESS.
+
+    softer = {event: dB} is for those that seem louder than dB(A) says, because they are very deep, sudden or steady.
+    """
     def finished(event):
         x = sounds[event]()
-        return x * gain(LOUDNESS[event] - loudness(x))
+        return x * gain(LOUDNESS[event] - (softer or {}).get(event, 0) - loudness(x))
 
     return {**{event: partial(finished, event) for event in sounds}, "thinking_long": thinking_long}
