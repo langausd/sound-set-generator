@@ -3,7 +3,7 @@
 *[Deutsche Fassung](README.de.md)*
 
 Wake, end, confirmation, thinking and announcement sounds for voice satellites, from the computer of a science fiction
-spaceship to a glockenspiel or a singing whale. For
+spaceship to a pan flute, a whole orchestra or a singing whale. For
 [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
 [ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements.
 
@@ -29,6 +29,8 @@ Everything is synthesized from scratch with numpy. No samples or recordings were
 | **trombone** | sliding notes and a plunger mute, with a wink |
 | **whale** | distant whale song with underwater reverb |
 | **synth** | warm, soft synthesizer chord |
+| **panflute** | breathy pan flute, calm and close to nature |
+| **orchestra** | a whole orchestra in small gestures, from the harp to the timpani |
 
 If you do not know where to start, take **glass**. Every set has the same sounds:
 
@@ -42,16 +44,17 @@ If you do not know where to start, take **glass**. Every set has the same sounds
 | `*_thinking.wav` | 0.5 to 0.6 s | up, down, up again, very quiet: the command has arrived |
 | `*_thinking_long.wav` | 60 s | the same purpose for long waits, meant to be cut off by the answer |
 
-The lengths are those of the computer sets, *glass* to *tng5*. The other four play their own melodies and take their
-time: glockenspiel, trombone and synth about 0.5 s for `wake` and up to 1.9 s for `announce`, the whale 1.5 s and 3.4 s
-including its reverb. If your satellite already listens while the wake sound is playing, a short one is better.
+The lengths are those of the computer sets, *glass* to *tng5*. The others play their own melodies and take their time:
+0.5 to 0.9 s for `wake` and 1.1 to 2.4 s for `announce`, the whale 1.5 s and 3.4 s, all including the reverb. If your
+satellite already listens while the wake sound is playing, a short one is better.
 
 - `sounds/<set>/`: 48 kHz, mono, 16 bit, moderate level for normal speakers
 - `sounds/16k/`: 16 kHz and as loud as possible, for the tiny speakers of ESP32 devices (without `*_thinking_long`)
 
 The long thinking sounds quickly become very quiet, so a long wait stays audible without getting on your nerves. The
-computer sets fade into soft waves after one clear run, glockenspiel and trombone repeat a short theme every 3 seconds,
-the whale calls from far away, and the synth breathes softly from the start.
+computer sets fade into soft waves after one clear run. Glockenspiel, trombone and pan flute repeat a short theme every
+3 seconds, in the orchestra another instrument takes it over each time. The whale calls from far away, and the synth
+breathes softly from the start.
 
 ## Use
 
@@ -120,7 +123,7 @@ python3 -m unittest                        # do the files in sounds/ match the c
 ```
 
 Each set is one small file in `tones/sets/`, with its parameters at the top. Melodies are strings of note names from `z`
-(low) to `g` (high), for example `"abacdce"`. Glockenspiel, trombone and synth use real notes such as `"C6"`.
+(low) to `g` (high), for example `"abacdce"`. The instruments use real notes such as `"C6"`.
 
 It is easy to extend in both directions, see [CONTRIBUTING.md](CONTRIBUTING.md):
 
@@ -160,10 +163,26 @@ The *tng* series followed in three rounds of side-by-side comparison with the co
   too intrusive, about 40 % was fine.
 - **The same voice as the other sounds.** A softer mallet just for the long sound no longer fitted the set.
 
-The timbres of glockenspiel and trombone follow measurements of real instruments, taken from the
-[Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa. The whale calls follow
-a recording by [NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). Nothing from
-those recordings is part of the sounds.
+*Panflute* and *orchestra* had to sound like something a musician could play:
+
+- **Only what the real instrument can do.** A pan flute hops from pipe to pipe, so a gliding `nack` was not believable.
+  The trombone may glide.
+- **An echo has to wait** until the note is over. When both sounded together they beat against each other, which was
+  heard as an exaggerated vibrato.
+- **Short endings.** `end` rang for too long in both sets. It is now 15 dB down after 0.4 to 0.6 s, as in most sets.
+- **One quick run and a long low note** make the pan flute say no. Four separate notes were just a melody, and with two
+  quick runs the last note was too short.
+- **Let the theme wander.** With mostly plucked strings, the long thinking sound wasted the orchestra. Now strings,
+  clarinet, harp, bassoon, flute, horn, glockenspiel and a solo violin take turns.
+
+The timbres of glockenspiel, trombone and most of the orchestra follow measurements of real instruments, taken from the
+[Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) of the University of Iowa. The pan flute follows
+two recordings of a siku, the pan flute of the Andes, on Wikimedia Commons
+([1](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Bajo_Malta_-_Ira_-_Sonido_individual_de_cada_ca%C3%B1a.wav),
+[2](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Sanja_-_Arca_-_Sonido_individual_de_cada_ca%C3%B1a.wav)),
+and the whale calls follow one by
+[NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). Nothing from those
+recordings is part of the sounds.
 
 ## License
 

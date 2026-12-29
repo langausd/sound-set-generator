@@ -2,8 +2,8 @@
 
 *[English version](README.md)*
 
-Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, vom Bordcomputer aus der Science-Fiction bis zum
-Glockenspiel oder singenden Wal. Für
+Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, vom Bordcomputer aus der Science-Fiction bis zur
+Panflöte, zum ganzen Orchester oder zum singenden Wal. Für
 [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA), [ESPHome](https://esphome.io/) und
 Ansagen aus [Home Assistant](https://www.home-assistant.io/).
 
@@ -29,6 +29,8 @@ Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder A
 | **trombone** | Posaune mit gleitenden Tönen und Dämpfer, mit einem Augenzwinkern |
 | **whale** | ferner Walgesang mit Unterwasserhall |
 | **synth** | warmer, weicher Synthesizer-Akkord |
+| **panflute** | hauchige Panflöte, ruhig und naturnah |
+| **orchestra** | ein ganzes Orchester in kleinen Gesten, von der Harfe bis zur Pauke |
 
 Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen Töne:
 
@@ -42,16 +44,17 @@ Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die glei
 | `*_thinking.wav` | 0,5 bis 0,6 s | auf, ab, wieder auf, sehr leise: Der Befehl ist angekommen |
 | `*_thinking_long.wav` | 60 s | gleicher Zweck für lange Wartezeiten, die Antwort soll ihn abbrechen |
 
-Die Längen gelten für die Bordcomputer-Sets, *glass* bis *tng5*. Die anderen vier spielen eigene Melodien und lassen sich
-mehr Zeit: Glockenspiel, Posaune und Synthesizer etwa 0,5 s für `wake` und bis zu 1,9 s für `announce`, der Wal 1,5 s und
-3,4 s mit Nachhall. Hört der Satellit schon zu, während der Start-Ton noch läuft, ist ein kurzer besser.
+Die Längen gelten für die Bordcomputer-Sets, *glass* bis *tng5*. Die anderen spielen eigene Melodien und lassen sich mehr
+Zeit: 0,5 bis 0,9 s für `wake` und 1,1 bis 2,4 s für `announce`, der Wal 1,5 s und 3,4 s, jeweils mit Nachhall. Hört der
+Satellit schon zu, während der Start-Ton noch läuft, ist ein kurzer besser.
 
 - `sounds/<set>/`: 48 kHz, mono, 16 Bit, mittlerer Pegel für normale Lautsprecher
 - `sounds/16k/`: 16 kHz und so laut wie möglich, für die winzigen Lautsprecher von ESP32-Geräten (ohne `*_thinking_long`)
 
 Die langen Denk-Töne werden schnell sehr leise. So bleibt eine lange Wartezeit hörbar, ohne zu nerven. Die
-Bordcomputer-Sets gehen nach einem klaren Lauf in sanfte Wellen über, Glockenspiel und Posaune wiederholen alle 3 Sekunden
-ein kurzes Thema, der Wal ruft aus der Ferne, und der Synthesizer atmet von Anfang an leise.
+Bordcomputer-Sets gehen nach einem klaren Lauf in sanfte Wellen über. Glockenspiel, Posaune und Panflöte wiederholen alle
+3 Sekunden ein kurzes Thema, im Orchester übernimmt es jedes Mal ein anderes Instrument. Der Wal ruft aus der Ferne, und
+der Synthesizer atmet von Anfang an leise.
 
 ## Einsetzen
 
@@ -120,7 +123,7 @@ python3 -m unittest                        # passen die Dateien in sounds/ zum C
 ```
 
 Jedes Set ist eine kleine Datei in `tones/sets/`, die Parameter stehen oben. Melodien sind Zeichenketten aus Tonnamen von
-`z` (tief) bis `g` (hoch), zum Beispiel `"abacdce"`. Glockenspiel, Posaune und Synthesizer verwenden echte Noten wie `"C6"`.
+`z` (tief) bis `g` (hoch), zum Beispiel `"abacdce"`. Die Instrumente verwenden echte Noten wie `"C6"`.
 
 Erweitern geht in beide Richtungen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch):
 
@@ -162,9 +165,27 @@ Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den K
   aufdringlich, etwa 40 % waren angenehm.
 - **Der gleiche Klang wie die übrigen Töne.** Ein weicherer Schlägel nur für den langen Ton passte nicht mehr zum Set.
 
-Die Klangfarben von Glockenspiel und Posaune folgen Messungen an echten Instrumenten aus den
-[Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) der University of Iowa, die Walrufe einer Aufnahme
-von [NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). In den Tönen selbst steckt nichts aus diesen Aufnahmen.
+*Panflute* und *orchestra* sollten so klingen, dass ein Mensch sie spielen könnte:
+
+- **Nur, was das echte Instrument kann.** Eine Panflöte springt von Rohr zu Rohr, ein gleitendes `nack` war deshalb nicht
+  glaubhaft. Die Posaune darf gleiten.
+- **Ein Echo muss warten**, bis der Ton vorbei ist. Klang beides zusammen, entstand eine Schwebung, und die wirkte wie ein
+  übertriebenes Vibrato.
+- **Kurze Schlüsse.** `end` klang in beiden Sets zu lange aus. Jetzt ist es nach 0,4 bis 0,6 s um 15 dB leiser, wie in den
+  meisten Sets.
+- **Ein schneller Lauf und ein langer tiefer Ton** lassen die Panflöte Nein sagen. Vier einzelne Töne waren nur eine
+  Melodie, und bei zwei schnellen Läufen war der letzte Ton zu kurz.
+- **Das Thema wandern lassen.** Mit fast nur gezupften Streichern war das Orchester im langen Denk-Ton verschenkt. Jetzt
+  wechseln sich Streicher, Klarinette, Harfe, Fagott, Flöte, Horn, Glockenspiel und eine Solo-Geige ab.
+
+Die Klangfarben von Glockenspiel, Posaune und dem größten Teil des Orchesters folgen Messungen an echten Instrumenten aus
+den [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) der University of Iowa. Die Panflöte folgt
+zwei Aufnahmen einer Siku, der Panflöte der Anden, auf Wikimedia Commons
+([1](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Bajo_Malta_-_Ira_-_Sonido_individual_de_cada_ca%C3%B1a.wav),
+[2](https://commons.wikimedia.org/wiki/File:Registro_sonoro_del_Siku_-_Sanja_-_Arca_-_Sonido_individual_de_cada_ca%C3%B1a.wav)),
+die Walrufe folgen einer Aufnahme von
+[NOAA Fisheries](https://www.fisheries.noaa.gov/national/science-data/sounds-ocean-mammals). In den Tönen selbst steckt
+nichts aus diesen Aufnahmen.
 
 ## Lizenz
 

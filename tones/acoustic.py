@@ -96,9 +96,9 @@ def a_weighted(x):
     return np.fft.irfft(np.fft.rfft(x) * weight, len(x))
 
 
-def loudness(x):
-    """Loudest 125 ms in dB(A)."""
-    n = int(RATE * 0.125)
+def loudness(x, window=0.125):
+    """Loudest stretch of `window` seconds in dB(A)."""
+    n = int(RATE * window)
     energy = np.cumsum(np.concatenate([[0], a_weighted(x) ** 2, np.zeros(n)]))
     return 10 * np.log10(np.maximum((energy[n:] - energy[:-n]) / n, 1e-12).max())
 
@@ -124,16 +124,17 @@ def waves(length, start, first, longest, start_db, end_db, fall_seconds=30):
     return envelope, found
 
 
-def recurring_theme(seconds, play, order, every=2.9, first=-30.5):
+def recurring_theme(seconds, play, order, every=2.9, first=-30.5, window=0.125):
     """Long thinking sound: a short theme that comes back in slight variations, see THEME_LEVELS.
 
-    play(variation, i) returns the samples of entry number i, `order` lists the variations.
+    play(variation, i) returns the samples of entry number i, `order` lists the variations. `window` is the time over
+    which loudness is compared. Take a longer one if some instruments sustain their notes and others do not.
     """
     out = np.zeros(int(RATE * (seconds + 3)))
     for i in range(int((seconds - 0.3) / every) + 1):
         x = play(order[i % len(order)], i)
         k = int(RATE * (i * every))
-        out[k:k + len(x)] += x * gain(first + THEME_LEVELS[min(i, len(THEME_LEVELS) - 1)] - loudness(x))
+        out[k:k + len(x)] += x * gain(first + THEME_LEVELS[min(i, len(THEME_LEVELS) - 1)] - loudness(x, window))
     return fade(out[:int(RATE * seconds)], 0.05)
 
 
