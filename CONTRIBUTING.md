@@ -52,6 +52,7 @@ More control:
 - **Replace single sounds:** `SOUNDS.update(wake=my_wake)`, see `digital.py`. The function returns samples at 48 kHz. Use
   `level()` for the loudness.
 - **A variant of an existing set:** copy the file, or import its functions as `duet.py` does with `clean.py`.
+  The tng sets share `tones/console.py`.
 
 ## Add a sound
 

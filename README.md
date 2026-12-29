@@ -19,6 +19,11 @@ Everything is synthesized from scratch with numpy. No samples or recordings were
 | **chirp** | FM synthesis, 1980s digital synthesizer |
 | **digital** | ring modulation, rough and technical |
 | **clean** | plain soft sine notes with a little echo |
+| **tng1** | science fiction bridge console: held notes in wide leaps and a closing chord, the balanced one |
+| **tng2** | like tng1 with more movement: swells strongly, fades strongly |
+| **tng3** | like tng1 with every note at the same level, the clearest one |
+| **tng4** | purer notes and a soft start, the melody stands out |
+| **tng5** | denser rhythm, the chords interlock and end in a soft echo |
 
 If you do not know where to start, take **glass**. Every set has the same sounds:
 
@@ -26,7 +31,7 @@ If you do not know where to start, take **glass**. Every set has the same sounds
 |---|---|---|
 | `*_wake.wav` | 0.3 s | rises: the satellite listens |
 | `*_end.wav` | 0.2 to 0.3 s | falls, quieter: the conversation is over |
-| `*_ack.wav` | 0.2 to 0.3 s | one short step up: done, accepted |
+| `*_ack.wav` | 0.2 to 0.3 s | goes up briefly: done, accepted |
 | `*_nack.wav` | 0.4 to 0.5 s | two low, falling blips: refused or failed |
 | `*_announce.wav` | 0.4 to 0.5 s | two short rising chirps before an announcement |
 | `*_thinking.wav` | 0.5 to 0.6 s | up, down, up again, very quiet: the command has arrived |
@@ -123,6 +128,18 @@ The *glass* set was tuned by ear, one parameter at a time, by a single listener.
 - **A little saturation.** The idea came from the tiny speaker of an M5Stack Atom Echo, where the sounds seemed "more
   right" because it distorts. Some added overtones help on good speakers too, too many sound dirty.
 - **24 ms per note** won against 20 to 40 ms.
+
+The *tng* series followed in three rounds of side-by-side comparison with the consoles of a science fiction series:
+
+- **Held notes with hard edges** instead of notes that ring.
+- **Every voice sounds twice**, short and long, and the next one starts before it is over.
+- **Wide leaps** instead of a scale, one to two octaves on average.
+- **A closing chord at about 3 kHz.** At 4.7 kHz the whole sound seemed too high.
+- **A swell of 6 dB** came closest (tng1). 12 dB is livelier (tng2), none at all is clearer (tng3).
+- **A check mark for yes:** `ack` goes down briefly, then up, and holds the last note. A single step up was too short
+  and said nothing, a held high chord at the end was too beepy.
+- **Two short runs for no:** `nack` is like a hummed "uh-uh", the second run lower and calmer than the first. With held
+  notes it sounded too harmonious, the quick runs of the other sounds were missing.
 
 ## License
 

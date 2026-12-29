@@ -8,7 +8,7 @@ from .dsp import RATE, SCALE, counter, fade_out, level, peak, rms
 from .events import EVENTS
 
 
-def standard_set(build, note, melodies=None, counter=counter, level=level):
+def standard_set(build, note, melodies=None, counter=counter, level=level, ring=0.0):
     """One function for every entry of EVENTS, made from `build(letters, counter_freqs, note, seed)`.
 
     build returns samples of any level:
@@ -20,6 +20,7 @@ def standard_set(build, note, melodies=None, counter=counter, level=level):
     note      tempo of the set, used unless the event has its own
     melodies  {event: letters} where the set differs from events.py
     counter, level  replace the functions of the same name in dsp
+    ring      seconds the last note goes on at full level, the pause of repeated sounds starts after that
     """
     def layer(letters):
         return counter(len(letters), rising=SCALE[letters[-1]] < SCALE[letters[0]])
@@ -30,7 +31,7 @@ def standard_set(build, note, melodies=None, counter=counter, level=level):
 
     def several(event, letters):
         x = build(letters, layer(letters), event.note or note, event.seed)
-        return repeated([x] * event.repeat, (event.note or note) * len(letters), event.pause, event.rms)
+        return repeated([x] * event.repeat, (event.note or note) * len(letters) + ring, event.pause, event.rms)
 
     def endless(event, letters, seconds=60.0):
         def run(chosen, seed):

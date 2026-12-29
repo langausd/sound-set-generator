@@ -19,6 +19,11 @@ Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder A
 | **chirp** | FM-Synthese, digitaler Synthesizer der 80er |
 | **digital** | Ringmodulation, rau und technisch |
 | **clean** | schlichte weiche Sinustöne mit etwas Echo |
+| **tng1** | Brückenkonsole aus der Science-Fiction: gehaltene Töne in weiten Sprüngen und ein Schlussakkord, das ausgewogene Set der Reihe |
+| **tng2** | wie tng1 mit mehr Bewegung: schwillt kräftig an, klingt kräftig ab |
+| **tng3** | wie tng1, aber jeder Ton gleich laut, das klarste Set der Reihe |
+| **tng4** | reinere Töne und ein weicher Beginn, die Tonfolge kommt besser heraus |
+| **tng5** | dichterer Rhythmus, die Akkorde greifen ineinander und enden in einem leisen Echo |
 
 Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die gleichen Töne:
 
@@ -26,7 +31,7 @@ Wer nicht weiß, womit er anfangen soll, nimmt **glass**. Jedes Set hat die glei
 |---|---|---|
 | `*_wake.wav` | 0,3 s | steigt: Der Satellit hört zu |
 | `*_end.wav` | 0,2 bis 0,3 s | fällt, leiser: Das Gespräch ist zu Ende |
-| `*_ack.wav` | 0,2 bis 0,3 s | ein kurzer Schritt nach oben: Erledigt, angenommen |
+| `*_ack.wav` | 0,2 bis 0,3 s | kurz nach oben: Erledigt, angenommen |
 | `*_nack.wav` | 0,4 bis 0,5 s | zwei tiefe, fallende Töne: Abgelehnt oder fehlgeschlagen |
 | `*_announce.wav` | 0,4 bis 0,5 s | zwei kurze steigende Läufe vor einer Ansage |
 | `*_thinking.wav` | 0,5 bis 0,6 s | auf, ab, wieder auf, sehr leise: Der Befehl ist angekommen |
@@ -125,6 +130,19 @@ Anhaltspunkt:
 - **Etwas Sättigung.** Die Idee kam vom winzigen Lautsprecher eines M5Stack Atom Echo: Dort wirkten die Töne „richtiger“,
   weil er verzerrt. Ein paar Obertöne mehr helfen auch auf guten Lautsprechern, zu viele klingen schmutzig.
 - **24 ms je Ton** hat gegen 20 bis 40 ms gewonnen.
+
+Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den Konsolen einer Science-Fiction-Serie:
+
+- **Gehaltene Töne mit harten Kanten** statt ausklingender Töne.
+- **Jede Stimme klingt zweimal**, kurz und lang, und die nächste beginnt, bevor sie zu Ende ist.
+- **Weite Sprünge** statt einer Tonleiter, im Mittel ein bis zwei Oktaven.
+- **Ein Schlussakkord bei etwa 3 kHz.** Bei 4,7 kHz wirkte der ganze Ton zu hoch.
+- **6 dB Anschwellen** kam dem Vorbild am nächsten (tng1). 12 dB wirken lebhafter (tng2), ganz ohne klingt es klarer
+  (tng3).
+- **Ein Häkchen für Ja:** `ack` geht kurz runter, dann hoch, und hält den letzten Ton. Ein einzelner Schritt nach oben
+  war zu kurz und sagte nichts aus, ein gehaltener hoher Akkord am Ende klang zu piepsig.
+- **Zwei kurze Läufe für Nein:** `nack` ist wie ein gesummtes „ämm-ämm“, der zweite Lauf tiefer und ruhiger als der
+  erste. Mit gehaltenen Tönen klang es zu harmonisch, es fehlten die schnellen Folgen der übrigen Töne.
 
 ## Lizenz
 
