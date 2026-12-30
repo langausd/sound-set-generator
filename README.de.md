@@ -1,15 +1,19 @@
-# voice-satellite-sounds
+# sound-set-generator
 
 *[English version](README.md)*
 
-Start-, Ende-, Quittungs-, Denk- und Hinweistöne für Sprachsatelliten, vom Bordcomputer aus der Science-Fiction bis zum
-ganzen Orchester, zum singenden Wal oder zur schnurrenden Katze. Für
-[Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA), [ESPHome](https://esphome.io/) und
-Ansagen aus [Home Assistant](https://www.home-assistant.io/).
+Klangsets aus Start-, Ende-, Bestätigungs-, Fehler-, Denk- und Hinweistönen für Sprachassistenten und Smart Home, vom
+Bordcomputer aus der Science-Fiction bis zum ganzen Orchester, zum singenden Wal oder zur schnurrenden Katze. Ein Set ist
+so etwas wie ein Soundschema für den Sprachsatelliten, auf Englisch „sound font“ oder „sound theme“.
 
-Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples oder Aufnahmen darin.
+Gedacht für [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
+[ESPHome](https://esphome.io/) und Ansagen aus [Home Assistant](https://www.home-assistant.io/). Es sind einfache
+WAV-Dateien, sie taugen also auch anderswo als Signaltöne, Benachrichtigungstöne, Systemklänge oder Earcons.
 
-**[Alle Töne anhören](https://langausd.github.io/voice-satellite-sounds/index.de.html)** im Browser, oder das Repository klonen und `index.de.html` öffnen.
+Alles ist mit numpy von Grund auf synthetisiert. Es stecken keine Samples, Aufnahmen oder fremden Tonschnipsel darin.
+(SoundFont-Dateien, `.sf2`, erzeugt der Generator *nicht*. Die enthalten Instrumente für MIDI.)
+
+**[Alle Töne anhören](https://langausd.github.io/sound-set-generator/index.de.html)** im Browser, oder das Repository klonen und `index.de.html` öffnen.
 
 ## Die Klangsets
 
@@ -127,11 +131,34 @@ python3 -m unittest                        # passen die Dateien in sounds/ zum C
 Jedes Set ist eine kleine Datei in `tones/sets/`, die Parameter stehen oben. Melodien sind Zeichenketten aus Tonnamen von
 `z` (tief) bis `g` (hoch), zum Beispiel `"abacdce"`. Die Instrumente verwenden echte Noten wie `"C6"`.
 
-Erweitern geht in beide Richtungen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch):
+Erweitern geht in beide Richtungen, siehe [CONTRIBUTING.md](CONTRIBUTING.md) (englisch). Den ganzen Weg von der Idee
+bis zum fertigen Set zeigt das [HOWTO](HOWTO.de.md):
 
 - **Ein neues Set** ist eine Datei in `tones/sets/` mit rund 20 Zeilen. Alle Töne entstehen aus einer einzigen Funktion.
 - **Eine neue Art von Ton**, zum Beispiel für einen Timer, ist eine Zeile in `tones/events.py`. Jedes Set bekommt ihn in
   seinem eigenen Klang.
+
+## Wie es dazu kam
+
+Am Anfang stand ein kleiner Wunsch: Mein Sprachsatellit sollte klingen wie der Bordcomputer der Enterprise aus der Serie
+*Raumschiff Enterprise – Das nächste Jahrhundert* (im Original: *Star Trek: The Next Generation*, mit Captain Picard). 
+Die Originaltöne kamen nicht infrage, denn sie gehören anderen, sind in der Serie von Nebengeräuschen überlagert 
+und waren ein bisschen zu lang.
+Also mussten neue her, die den Charakter der Computer-Konsolen treffen, mit eigenen Melodien und Tonhöhen.
+
+Das hat dann etwas länger gedauert. Der erste Versuch im November 2026 waren drei steigende Pieptöne, klar, aber flach.
+Neun weitere Fassungen folgten binnen einer Stunde, eine davon klang wie ein Pfeifen, die nächste zu sehr nach Flöte. Mit
+Ringmodulation, FM-Synthese und zwei gegenläufigen Schichten kamen die Töne dem Vorbild Schritt für Schritt näher, und
+was für sich genommen gut klang, blieb als Set erhalten: *clean*, *digital*, *chirp* und *duet*. 
+Zwei Wochen später kam *glass* dazu. Ende Dezember war die Reihe *tng* endlich nah genug dran.
+
+Inzwischen war die Aufgabe gewachsen. Ein Satellit soll auf einem guten Lautsprecher ebenso gut klingen wie auf einem
+winzigen, und er muss ohne Worte Verschiedenes sagen: Ich höre zu, erledigt, abgelehnt, ich denke noch, Achtung. So wurde
+aus den Skripten ein Generator, der jedem Set jede Art von Ton mitgibt. Und dann kam die Frage auf, ob er auch etwas ganz
+anderes kann. Deshalb gibt es hier einen Wal und eine Katze.
+
+*Star Trek* und *Star Trek: The Next Generation* sind Marken von CBS Studios Inc. Dies ist ein privates Projekt ohne
+Verbindung zu den Rechteinhabern, und es enthält keine Töne aus der Serie.
 
 ## Was sich in den Hörtests bewährt hat
 
@@ -146,7 +173,7 @@ Anhaltspunkt:
   weil er verzerrt. Ein paar Obertöne mehr helfen auch auf guten Lautsprechern, zu viele klingen schmutzig.
 - **24 ms je Ton** hat gegen 20 bis 40 ms gewonnen.
 
-Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den Konsolen einer Science-Fiction-Serie:
+Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den Konsolen der Serie:
 
 - **Gehaltene Töne mit harten Kanten** statt ausklingender Töne.
 - **Jede Stimme klingt zweimal**, kurz und lang, und die nächste beginnt, bevor sie zu Ende ist.
@@ -156,7 +183,7 @@ Die Reihe *tng* kam später dazu, in drei Runden im direkten Vergleich mit den K
   (tng3).
 - **Ein Häkchen für Ja:** `ack` geht kurz runter, dann hoch, und hält den letzten Ton. Ein einzelner Schritt nach oben
   war zu kurz und sagte nichts aus, ein gehaltener hoher Akkord am Ende klang zu piepsig.
-- **Zwei kurze Läufe für Nein:** `nack` ist wie ein gesummtes „ämm-ämm“, der zweite Lauf tiefer und ruhiger als der
+- **Zwei kurze Läufe für Nein:** `nack` ist wie ein gesummtes „mm-mm“, der zweite Lauf tiefer und ruhiger als der
   erste. Mit gehaltenen Tönen klang es zu harmonisch, es fehlten die schnellen Folgen der übrigen Töne.
 
 *Glockenspiel*, *trombone*, *whale* und *synth* waren einfach, bis auf den langen Denk-Ton. Der brauchte drei Runden:

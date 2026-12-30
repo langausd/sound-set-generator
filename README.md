@@ -1,15 +1,19 @@
-# voice-satellite-sounds
+# sound-set-generator
 
 *[Deutsche Fassung](README.de.md)*
 
-Wake, end, confirmation, thinking and announcement sounds for voice satellites, from the computer of a science fiction
-spaceship to a whole orchestra, a singing whale or a purring cat. For
-[Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
-[ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements.
+Matching sets of wake, end, confirmation, error, thinking and announcement sounds for voice assistants and smart homes,
+from the computer of a science fiction spaceship to a whole orchestra, a singing whale or a purring cat. A set is like a
+sound font or sound theme for your voice satellite.
 
-Everything is synthesized from scratch with numpy. No samples or recordings were used.
+Made for [Linux Voice Assistant](https://github.com/OHF-Voice/linux-voice-assistant) (LVA),
+[ESPHome](https://esphome.io/) and [Home Assistant](https://www.home-assistant.io/) announcements. The files are plain
+WAV, so they also work as sound prompts, notification sounds, UI sounds or earcons anywhere else.
 
-**[Listen to all sounds](https://langausd.github.io/voice-satellite-sounds/)** in your browser, or clone the repository and open `index.html`.
+Everything is synthesized from scratch with numpy. No samples, recordings or sound snippets from elsewhere were used.
+(The generator does not make SoundFont files, `.sf2`. Those hold instruments for MIDI.)
+
+**[Listen to all sounds](https://langausd.github.io/sound-set-generator/)** in your browser, or clone the repository and open `index.html`.
 
 ## The sets
 
@@ -127,10 +131,32 @@ python3 -m unittest                        # do the files in sounds/ match the c
 Each set is one small file in `tones/sets/`, with its parameters at the top. Melodies are strings of note names from `z`
 (low) to `g` (high), for example `"abacdce"`. The instruments use real notes such as `"C6"`.
 
-It is easy to extend in both directions, see [CONTRIBUTING.md](CONTRIBUTING.md):
+It is easy to extend in both directions, see [CONTRIBUTING.md](CONTRIBUTING.md). The [HOWTO](HOWTO.md) walks the whole
+way from the idea to the finished set:
 
 - **A new set** is one file in `tones/sets/` with about 20 lines. All its sounds come from a single function.
 - **A new kind of sound**, for example for a timer, is one line in `tones/events.py`. Every set gets it in its own voice.
+
+## How it came about
+
+It began with a small wish: my voice satellite should sound like the computer of the Enterprise in the series *Star Trek:
+The Next Generation* (with Captain Picard). The original sounds were out of the question: they belong to someone else,
+they are overlaid with background noise in the series, and they were a little too long. So new ones had to be made that
+catch the character of the computer consoles, with melodies and pitches of their own.
+
+That took a little longer. The first attempt in November 2026 was three rising beeps, clear but flat. Nine more versions
+followed within the hour, one of them like a whistle, the next too much like a flute. Ring modulation, FM synthesis and
+two layers running against each other brought the sounds closer step by step, and whatever was good in its own right
+stayed as a set: *clean*, *digital*, *chirp* and *duet*. Two weeks later, *glass* joined them. At the end of December,
+the *tng* series was finally close enough.
+
+By then the job had grown. A satellite has to sound good on a good speaker and on a tiny one, and it has to say different
+things without words: I am listening, done, refused, still thinking, attention please. So the scripts became a generator
+that gives every set every kind of sound. And then came the question whether it could do something completely different.
+That is why there is a whale in here, and a cat.
+
+*Star Trek* and *Star Trek: The Next Generation* are trademarks of CBS Studios Inc. This is a private project without any
+connection to the rights holders, and it contains no sounds from the series.
 
 ## What worked in the listening tests
 
@@ -144,7 +170,7 @@ The *glass* set was tuned by ear, one parameter at a time, by a single listener.
   right" because it distorts. Some added overtones help on good speakers too, too many sound dirty.
 - **24 ms per note** won against 20 to 40 ms.
 
-The *tng* series followed in three rounds of side-by-side comparison with the consoles of a science fiction series:
+The *tng* series followed in three rounds of side-by-side comparison with the consoles of the series:
 
 - **Held notes with hard edges** instead of notes that ring.
 - **Every voice sounds twice**, short and long, and the next one starts before it is over.
@@ -167,7 +193,7 @@ The *tng* series followed in three rounds of side-by-side comparison with the co
 
 *Panflute* and *orchestra* had to sound like something a musician could play:
 
-- **Only what the real instrument can do.** A pan flute hops from pipe to pipe, so a gliding `nack` was not believable.
+- **Only what the real instrument can do.** A pan flute hops from pipe to pipe, so a gliding `nack` was not authentic.
   The trombone may glide.
 - **An echo has to wait** until the note is over. When both sounded together they beat against each other, which was
   heard as an exaggerated vibrato.

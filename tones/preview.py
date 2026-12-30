@@ -13,12 +13,14 @@ README_DE = Path(__file__).resolve().parent.parent / "README.de.md"
 
 ENGLISH = {
     "lang": "en",
+    "title": "sound-set-generator: sounds for voice assistants",
     "other": '<a href="index.de.html" lang="de">Deutsche Fassung</a>',
     "hint": "Click to play, click again to stop. The sounds are quiet on purpose, the thinking sounds most of all.",
     "purpose": "What the sounds are for",
 }
 GERMAN = {
     "lang": "de",
+    "title": "sound-set-generator: Klangsets für Sprachassistenten",
     "other": '<a href="index.html" lang="en">English version</a>',
     "hint": "Klicken spielt einen Ton ab, noch ein Klick hält ihn an. Die Töne sind mit Absicht leise, vor allem die "
             "Denk-Töne.",
@@ -30,7 +32,7 @@ TEMPLATE = """<!DOCTYPE html>
 <html lang="{lang}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>voice-satellite-sounds</title>
+<title>{title}</title>
 <style>
 :root {{ color-scheme: light dark; --line: light-dark(#d5dade, #3a4147); --accent: light-dark(#00687a, #6fd3e6); }}
 body {{ font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }}
@@ -43,7 +45,7 @@ section p {{ margin: 0 0 .6rem; }}
 .sounds a.playing {{ background: var(--accent); color: Canvas; }}
 dt {{ font-weight: 600; }}
 </style>
-<h1>voice-satellite-sounds</h1>
+<h1>sound-set-generator</h1>
 <p>{other}</p>
 <p>{hint}</p>
 {sections}

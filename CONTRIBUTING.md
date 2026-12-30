@@ -1,5 +1,8 @@
 # Extending the collection
 
+This is the short version. [HOWTO.md](HOWTO.md) walks the whole way from the idea to the finished set, with recordings,
+measurements, listening tests and a complete example.
+
 There are two directions, and they are independent of each other:
 
 - **sets** (sound families): one file each in `tones/sets/`
