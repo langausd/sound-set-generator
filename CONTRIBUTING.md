@@ -38,8 +38,9 @@ SOUNDS = standard_set(build, NOTE)
 
 1. Save it as `tones/sets/bell.py`. Lower-case letters and digits only.
 2. Listen while you work: `python3 generate.py bell -o out`
-3. Add a row to the table of sets in `README.md` and `README.de.md`.
-4. `python3 generate.py bell` writes the files to `sounds/` and updates `index.html`.
+3. Add a row to the table of sets in `README.md` and `README.de.md`. The German listening page takes its texts from
+   there.
+4. `python3 generate.py bell` writes the files to `sounds/` and updates the listening pages.
 5. `python3 -m unittest` checks that everything fits together.
 
 More control:

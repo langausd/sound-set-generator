@@ -12,7 +12,7 @@ import numpy as np
 
 from tones import EVENTS, SETS, description, sounds
 from tones.dsp import to_pcm
-from tones.preview import page
+from tones.preview import pages
 
 ROOT = Path(__file__).resolve().parent.parent
 SOUNDS = ROOT / "sounds"
@@ -80,8 +80,10 @@ class TestSets(unittest.TestCase):
         stray = {p.relative_to(SOUNDS).as_posix() for p in SOUNDS.rglob("*.wav")} - expected
         self.assertEqual(stray, set(), "files that belong to no set, delete them")
 
-    def test_listening_page(self):
-        self.assertEqual((ROOT / "index.html").read_text(encoding="utf-8"), page(), HINT)
+    def test_listening_pages(self):
+        for name, content in pages().items():
+            with self.subTest(page=name):
+                self.assertEqual((ROOT / name).read_text(encoding="utf-8"), content, HINT)
 
 
 if __name__ == "__main__":

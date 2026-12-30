@@ -9,7 +9,7 @@ import numpy as np
 
 from tones import EVENTS, SETS, description, sounds
 from tones.dsp import RATE, to_16k, write_wav
-from tones.preview import page
+from tones.preview import pages
 
 ROOT = Path(__file__).resolve().parent
 SPEAKER_PEAK = 10 ** (-0.2 / 20)
@@ -39,7 +39,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sets", nargs="*", metavar="SET", help=f"{', '.join(SETS)} (default: all)")
     parser.add_argument("-l", "--list", action="store_true", help="list the sets and exit")
-    parser.add_argument("-o", "--out", type=Path, help="target folder (default: sounds/, also updates index.html)")
+    parser.add_argument("-o", "--out", type=Path,
+                        help="target folder (default: sounds/, also updates the listening pages)")
     parser.add_argument("--thinking-seconds", type=float, default=60.0, help="length of thinking_long (default: 60)")
     args = parser.parse_args()
     if args.list:
@@ -56,7 +57,8 @@ def main():
     for name in args.sets or SETS:
         generate(name, args.out or ROOT / "sounds", args.thinking_seconds)
     if not args.out:
-        (ROOT / "index.html").write_text(page(), encoding="utf-8")
+        for name, content in pages().items():
+            (ROOT / name).write_text(content, encoding="utf-8")
 
 
 if __name__ == "__main__":

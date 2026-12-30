@@ -11,7 +11,7 @@ _THINKING_COUNTER = (7470, 6420, 5790, 5150, 5790, 6420, 7470, 6420, 5790, 5150,
 
 @dataclass(frozen=True)
 class Event:
-    purpose: str            # what it tells the listener, shown on the listening page
+    purpose: str            # what it tells the listener, shown on the English listening page
     melody: str             # notes from "z" (low) to "g" (high), see dsp.SCALE; repeat a letter to hold the note
     rms: float              # loudness, 1.0 = full scale
     seed: int               # for sets with random parts, any number
