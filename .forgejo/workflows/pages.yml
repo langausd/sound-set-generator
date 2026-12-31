@@ -1,0 +1,16 @@
+name: pages
+on:
+  push:
+    branches: [main]
+jobs:
+  pages:
+    # Forgejo only: publishes the listening page to a git-pages server.
+    # Set the variable PAGES_URL (https://pages.example.org) to switch it on.
+    if: vars.PAGES_URL != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: mkdir _site && cp -r index.html index.de.html sounds _site/
+      - uses: docker://data.forgejo.org/git-pages/git-pages-cli@sha256:3267126cb757350787f13a02932c9a6a6275b9ee2a21c1a10e3e0c6df0b7abab # 1.13.0
+        with:
+          args: ${{ vars.PAGES_URL }}/${{ forge.event.repository.name }}/ --parents --token=${{ forge.token }} --upload-dir=_site
